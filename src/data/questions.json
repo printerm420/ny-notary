@@ -1,0 +1,82 @@
+[
+  {
+    "id": "q001",
+    "category": "Duties",
+    "question": "What is the maximum fee a California notary can charge for an acknowledgment?",
+    "options": ["$10", "$15", "$20", "$25"],
+    "correctAnswer": 1,
+    "explanation": "As of 2026, California notaries can charge a maximum of $15 per acknowledgment according to Government Code Section 8211."
+  },
+  {
+    "id": "q002",
+    "category": "Journal",
+    "question": "How long must a notary keep their journal after their commission expires?",
+    "options": ["1 year", "5 years", "10 years", "Permanently"],
+    "correctAnswer": 2,
+    "explanation": "California law requires notaries to keep their journals for at least 10 years after the date of the last entry."
+  },
+  {
+    "id": "q003",
+    "category": "ID",
+    "question": "Which of the following is NOT an acceptable form of identification for notarization?",
+    "options": ["California Driver's License", "U.S. Passport", "Employee ID card", "Military ID"],
+    "correctAnswer": 2,
+    "explanation": "Employee ID cards are not acceptable. Only government-issued IDs with photo, signature, and physical description are valid."
+  },
+  {
+    "id": "q004",
+    "category": "Prohibited Acts",
+    "question": "Can a California notary notarize a document if the signer is not physically present?",
+    "options": ["Yes, if using video conferencing", "Yes, if the document is urgent", "No, physical presence is required", "Only for family members"],
+    "correctAnswer": 2,
+    "explanation": "California requires the signer to appear in person before the notary. Remote online notarization has specific requirements."
+  },
+  {
+    "id": "q005",
+    "category": "Duties",
+    "question": "What must a notary do if a signer does not have acceptable identification?",
+    "options": ["Notarize anyway", "Use credible witnesses", "Accept a utility bill", "Call the police"],
+    "correctAnswer": 1,
+    "explanation": "If the signer lacks proper ID, the notary may use one or two credible witnesses who can vouch for the signer's identity."
+  },
+  {
+    "id": "q006",
+    "category": "Journal",
+    "question": "What information must be recorded in a notary's journal?",
+    "options": ["Only the date", "Date, type of notarization, and signer's name", "Just the signer's signature", "The document contents"],
+    "correctAnswer": 1,
+    "explanation": "The journal must include the date, type of notarial act, description of document, signer's name, and type of ID presented."
+  },
+  {
+    "id": "q007",
+    "category": "Prohibited Acts",
+    "question": "Can a notary notarize their own signature?",
+    "options": ["Yes", "No", "Only for personal documents", "Only with supervisor approval"],
+    "correctAnswer": 1,
+    "explanation": "A notary cannot notarize their own signature. This is a prohibited act that violates notary law."
+  },
+  {
+    "id": "q008",
+    "category": "Duties",
+    "question": "What is the notary's primary duty?",
+    "options": ["Provide legal advice", "Verify signer identity", "Draft documents", "Witness signatures only"],
+    "correctAnswer": 1,
+    "explanation": "The notary's primary duty is to verify the identity of signers and ensure they are signing willingly and knowingly."
+  },
+  {
+    "id": "q009",
+    "category": "ID",
+    "question": "How recent must a photo ID be to be acceptable for notarization?",
+    "options": ["Within 1 year", "Within 5 years", "No expiration limit if valid", "Must be current"],
+    "correctAnswer": 3,
+    "explanation": "The ID must be current (not expired) at the time of notarization. Expired IDs are not acceptable."
+  },
+  {
+    "id": "q010",
+    "category": "Journal",
+    "question": "Who owns the notary journal?",
+    "options": ["The employer", "The notary", "The state", "The signers"],
+    "correctAnswer": 1,
+    "explanation": "The notary journal is the exclusive property of the notary, even if the employer paid for it."
+  }
+]
