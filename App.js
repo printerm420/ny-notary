@@ -5,12 +5,14 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Dimensions,
+  Platform,
 } from 'react-native';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { Ionicons } from '@expo/vector-icons';
 
 const { width } = Dimensions.get('window');
 
@@ -75,51 +77,58 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+    <SafeAreaProvider>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} translucent={false} />
+      <View style={styles.container}>
+        {currentScreen === 'study' ? (
+          <StudyScreen
+            masteryScore={masteryScore}
+            dailyStreak={dailyStreak}
+          />
+        ) : (
+          <StatsScreen
+            masteryScore={masteryScore}
+            totalTests={totalTests}
+            correctAnswers={correctAnswers}
+            answeredQuestions={answeredQuestions}
+            dailyStreak={dailyStreak}
+          />
+        )}
 
-      {currentScreen === 'study' ? (
-        <StudyScreen
-          masteryScore={masteryScore}
-          dailyStreak={dailyStreak}
-        />
-      ) : (
-        <StatsScreen
-          masteryScore={masteryScore}
-          totalTests={totalTests}
-          correctAnswers={correctAnswers}
-          answeredQuestions={answeredQuestions}
-          dailyStreak={dailyStreak}
-        />
-      )}
+        {/* Bottom Tab Bar */}
+        <View style={styles.tabBar}>
+          <TouchableOpacity
+            style={styles.tab}
+            onPress={() => setCurrentScreen('study')}
+          >
+            <Ionicons
+              name={currentScreen === 'study' ? 'book' : 'book-outline'}
+              size={24}
+              color={currentScreen === 'study' ? COLORS.primary : COLORS.textMuted}
+            />
+            <Text style={[
+              styles.tabLabel,
+              currentScreen === 'study' && styles.tabLabelActive
+            ]}>Study</Text>
+          </TouchableOpacity>
 
-      {/* Bottom Tab Bar */}
-      <View style={styles.tabBar}>
-        <TouchableOpacity
-          style={styles.tab}
-          onPress={() => setCurrentScreen('study')}
-        >
-          <Text style={styles.tabIcon}>📚</Text>
-          <Text style={[
-            styles.tabLabel,
-            currentScreen === 'study' && styles.tabLabelActive
-          ]}>Study</Text>
-          {currentScreen === 'study' && <View style={styles.tabDot} />}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.tab}
-          onPress={() => setCurrentScreen('stats')}
-        >
-          <Text style={styles.tabIcon}>📊</Text>
-          <Text style={[
-            styles.tabLabel,
-            currentScreen === 'stats' && styles.tabLabelActive
-          ]}>Stats</Text>
-          {currentScreen === 'stats' && <View style={styles.tabDot} />}
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.tab}
+            onPress={() => setCurrentScreen('stats')}
+          >
+            <Ionicons
+              name={currentScreen === 'stats' ? 'stats-chart' : 'stats-chart-outline'}
+              size={24}
+              color={currentScreen === 'stats' ? COLORS.primary : COLORS.textMuted}
+            />
+            <Text style={[
+              styles.tabLabel,
+              currentScreen === 'stats' && styles.tabLabelActive
+            ]}>Stats</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
@@ -127,50 +136,52 @@ export default function App() {
 function StudyScreen({ masteryScore, dailyStreak }) {
   const days = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'];
   const dates = [8, 9, 10, 11, 12, 13, 14];
-  const today = 3; // Sunday is highlighted
+  const today = 3;
 
   return (
     <View style={styles.screen}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <Text style={styles.headerTitle}>Study</Text>
-          <TouchableOpacity style={styles.settingsBtn}>
-            <Text style={styles.settingsIcon}>⚙️</Text>
-          </TouchableOpacity>
-        </View>
+      {/* Blue Header Background - extends to status bar */}
+      <SafeAreaView style={styles.headerSafeArea} edges={['top']}>
+        <View style={styles.header}>
+          <View style={styles.headerTop}>
+            <Text style={styles.headerTitle}>Study</Text>
+            <TouchableOpacity style={styles.settingsBtn}>
+              <Ionicons name="options-outline" size={24} color={COLORS.white} />
+            </TouchableOpacity>
+          </View>
 
-        {/* Calendar Week */}
-        <View style={styles.calendarRow}>
-          {days.map((day, index) => (
-            <View key={day} style={styles.calendarDay}>
-              <Text style={styles.calendarDayText}>{day}</Text>
-              <View style={[
-                styles.calendarDateCircle,
-                index === today && styles.calendarDateCircleActive
-              ]}>
-                <Text style={[
-                  styles.calendarDateText,
-                  index === today && styles.calendarDateTextActive
-                ]}>{dates[index]}</Text>
+          {/* Calendar Week */}
+          <View style={styles.calendarRow}>
+            {days.map((day, index) => (
+              <View key={day} style={styles.calendarDay}>
+                <Text style={styles.calendarDayText}>{day}</Text>
+                <View style={[
+                  styles.calendarDateCircle,
+                  index === today && styles.calendarDateCircleActive
+                ]}>
+                  <Text style={[
+                    styles.calendarDateText,
+                    index === today && styles.calendarDateTextActive
+                  ]}>{dates[index]}</Text>
+                </View>
               </View>
+            ))}
+            <View style={styles.streakBadge}>
+              <Text style={styles.streakText}>{dailyStreak} days streak</Text>
             </View>
-          ))}
-          <View style={styles.streakBadge}>
-            <Text style={styles.streakText}>{dailyStreak} days streak</Text>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.actionButtons}>
+            <TouchableOpacity style={styles.unlockBtn}>
+              <Text style={styles.unlockBtnText}>Unlock all</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.freeTestBtn}>
+              <Text style={styles.freeTestBtnText}>Take a free test</Text>
+            </TouchableOpacity>
           </View>
         </View>
-
-        {/* Action Buttons */}
-        <View style={styles.actionButtons}>
-          <TouchableOpacity style={styles.unlockBtn}>
-            <Text style={styles.unlockBtnText}>Unlock all</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.freeTestBtn}>
-            <Text style={styles.freeTestBtnText}>Take a free test</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      </SafeAreaView>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Exam Readiness Card */}
@@ -198,7 +209,9 @@ function StudyScreen({ masteryScore, dailyStreak }) {
             </View>
             <Text style={styles.quizCardTitle}>Today's</Text>
             <Text style={styles.quizCardTitle}>question</Text>
-            <Text style={styles.quizCardIcon}>📅</Text>
+            <View style={styles.quizCardIconContainer}>
+              <Ionicons name="calendar" size={28} color={COLORS.primary} />
+            </View>
           </TouchableOpacity>
 
           {/* Quick 10 Quiz */}
@@ -211,14 +224,18 @@ function StudyScreen({ masteryScore, dailyStreak }) {
           {/* Random Exam */}
           <TouchableOpacity style={styles.quizCard}>
             <Text style={styles.quizCardTitle}>Random exam</Text>
-            <Text style={styles.quizCardIcon}>🔀</Text>
+            <View style={styles.quizCardIconContainer}>
+              <Ionicons name="shuffle" size={28} color={COLORS.primary} />
+            </View>
           </TouchableOpacity>
 
           {/* Missed Questions */}
           <TouchableOpacity style={styles.quizCard}>
             <Text style={styles.quizCardTitle}>Missed</Text>
             <Text style={styles.quizCardTitle}>questions set</Text>
-            <Text style={styles.quizCardIconRed}>✕</Text>
+            <View style={styles.quizCardIconContainer}>
+              <Ionicons name="close" size={28} color="#EF4444" />
+            </View>
           </TouchableOpacity>
         </View>
 
@@ -234,7 +251,7 @@ function StudyScreen({ masteryScore, dailyStreak }) {
           <Text style={styles.promoEmoji}>🏆</Text>
         </TouchableOpacity>
 
-        <View style={{ height: 20 }} />
+        <View style={{ height: 24 }} />
       </ScrollView>
     </View>
   );
@@ -245,13 +262,15 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
   return (
     <View style={styles.screen}>
       {/* Header */}
-      <View style={styles.statsHeader}>
-        <Text style={styles.statsHeaderTitle}>Stats</Text>
-        <View style={styles.statsHeaderRight}>
-          <Text style={styles.passRateLabel}>Current pass rate</Text>
-          <Text style={styles.passRateValue}>{masteryScore}%</Text>
+      <SafeAreaView style={styles.statsHeaderSafeArea} edges={['top']}>
+        <View style={styles.statsHeader}>
+          <Text style={styles.statsHeaderTitle}>Stats</Text>
+          <View style={styles.statsHeaderRight}>
+            <Text style={styles.passRateLabel}>Current pass rate</Text>
+            <Text style={styles.passRateValue}>{masteryScore}%</Text>
+          </View>
         </View>
-      </View>
+      </SafeAreaView>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Stats Summary Row */}
@@ -325,7 +344,7 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
           <Text style={styles.promoEmoji}>🏆</Text>
         </TouchableOpacity>
 
-        <View style={{ height: 20 }} />
+        <View style={{ height: 24 }} />
       </ScrollView>
     </View>
   );
@@ -341,6 +360,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: COLORS.background,
   },
   screen: {
     flex: 1,
@@ -351,9 +371,12 @@ const styles = StyleSheet.create({
   },
 
   // ===== HEADER =====
+  headerSafeArea: {
+    backgroundColor: COLORS.primary,
+  },
   header: {
     backgroundColor: COLORS.primary,
-    paddingTop: 16,
+    paddingTop: 8,
     paddingHorizontal: 16,
     paddingBottom: 20,
     borderBottomLeftRadius: 24,
@@ -372,9 +395,6 @@ const styles = StyleSheet.create({
   },
   settingsBtn: {
     padding: 8,
-  },
-  settingsIcon: {
-    fontSize: 24,
   },
 
   // ===== CALENDAR =====
@@ -556,19 +576,10 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     marginBottom: 2,
   },
-  quizCardIcon: {
+  quizCardIconContainer: {
     position: 'absolute',
     bottom: 12,
     right: 12,
-    fontSize: 28,
-  },
-  quizCardIconRed: {
-    position: 'absolute',
-    bottom: 12,
-    right: 12,
-    fontSize: 24,
-    color: '#EF4444',
-    fontWeight: 'bold',
   },
   quizCardNumber: {
     position: 'absolute',
@@ -616,9 +627,12 @@ const styles = StyleSheet.create({
   },
 
   // ===== STATS HEADER =====
+  statsHeaderSafeArea: {
+    backgroundColor: COLORS.white,
+  },
   statsHeader: {
     backgroundColor: COLORS.white,
-    paddingTop: 16,
+    paddingTop: 8,
     paddingHorizontal: 20,
     paddingBottom: 20,
     flexDirection: 'row',
@@ -729,33 +743,22 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
     backgroundColor: COLORS.white,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    paddingBottom: 8,
-    paddingTop: 8,
+    paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+    paddingTop: 12,
+    borderTopWidth: 0,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
-  },
-  tabIcon: {
-    fontSize: 22,
-    marginBottom: 4,
+    paddingVertical: 4,
   },
   tabLabel: {
     fontSize: 12,
     fontFamily: 'Inter_500Medium',
     color: COLORS.textMuted,
+    marginTop: 4,
   },
   tabLabelActive: {
     color: COLORS.primary,
-  },
-  tabDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: COLORS.primary,
-    marginTop: 4,
   },
 });

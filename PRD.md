@@ -30,27 +30,28 @@ A high-conversion, professional React Native (Expo) app to help users pass the C
 ## 5. Design System
 
 ### Color Palette
-- **Primary:** #0F172A (Navy) - Professional, trustworthy
-- **Accent:** #FACC15 (Gold) - Premium, conversion-focused
-- **Secondary:** #1E293B (Slate) - Supporting elements
-- **Success:** #10B981 (Green) - Correct answers, achievements
-- **Error:** #EF4444 (Red) - Wrong answers, alerts
-- **Background:** #F8FAFC (Light Gray) - Clean, readable
+- **Primary:** #3B4CCA (Blue) - Header, buttons, professional feel
+- **Accent:** #FACC15 (Gold) - Premium, conversion-focused (unlock button)
+- **Secondary:** #1E293B (Text Dark) - Text, supporting elements
+- **Success:** #22C55E (Green) - Promo cards, achievements
+- **Error:** #EF4444 (Red) - Wrong answers, missed questions
+- **Background:** #F1F5F9 (Light Gray) - Screen background
+- **White:** #FFFFFF - Cards, tab bar
 
 ### Typography
 - **Font Family:** Inter
-- **Headings:** Bold, Navy (#0F172A)
-- **Body:** Regular, Dark Gray (#334155)
-- **Labels:** Medium, Slate (#64748B)
+- **Headings:** Bold, Blue (#3B4CCA) or White (on blue backgrounds)
+- **Body:** Regular, Dark (#1E293B)
+- **Labels:** Medium, Muted (#64748B)
 
 ### Component Patterns
-- **Cards:** Rounded corners (12px), subtle shadows, white background
+- **Cards:** Rounded corners (16px), subtle shadows, white background
 - **Buttons:** 
-  - Primary: Gold (#FACC15) with Navy text
-  - Secondary: Navy (#0F172A) with white text
-  - Disabled: Gray (#94A3B8)
-- **Progress Indicators:** Gold fill, Navy background
-- **Icons:** Lucide or Expo Vector Icons
+  - Primary: Gold (#FACC15) with dark text
+  - Secondary: White with dark text
+  - Accent: Blue (#3B4CCA) with white text
+- **Progress Indicators:** Gold accent on blue background
+- **Icons:** Expo Ionicons (vector icons)
 
 ## 6. User Flow
 
