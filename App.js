@@ -498,8 +498,8 @@ const styles = StyleSheet.create({
     padding: 22,
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 22,
-    marginBottom: 28,
+    marginTop: 20,
+    marginBottom: 26,
   },
   readinessLeft: {
     marginRight: 16,
