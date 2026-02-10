@@ -203,7 +203,7 @@ function StudyScreen({ masteryScore, dailyStreak }) {
         </View>
 
         {/* Section Title */}
-        <Text style={styles.sectionTitle}>California Notary Exam Prep</Text>
+        <Text style={styles.sectionTitle}>California Notary Exam</Text>
 
         {/* Quiz Grid */}
         <View style={styles.quizGrid}>
@@ -353,6 +353,9 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
           <View style={styles.promoContent}>
             <Text style={styles.promoTitle}>Pass your CA Notary Exam</Text>
             <Text style={styles.promoTitle}>with 100% assurance</Text>
+            <TouchableOpacity style={styles.promoBtn}>
+              <Text style={styles.promoBtnText}>Learn more</Text>
+            </TouchableOpacity>
           </View>
           <Text style={styles.promoEmoji}>🏆</Text>
         </TouchableOpacity>
@@ -590,8 +593,8 @@ const styles = StyleSheet.create({
     color: COLORS.textDark,
   },
   quizCardTitle: {
-    fontSize: 16,
-    fontFamily: 'Inter_600SemiBold',
+    fontSize: 17.5,
+    fontFamily: 'Inter_700Bold',
     color: COLORS.textDark,
     lineHeight: 22,
   },
