@@ -174,7 +174,12 @@ function StudyScreen({ masteryScore, dailyStreak }) {
           {/* Action Buttons */}
           <View style={styles.actionButtons}>
             <TouchableOpacity style={styles.unlockBtn}>
-              <Text style={styles.unlockBtnText}>Unlock all</Text>
+              <View style={styles.unlockBtnContent}>
+                <Text style={styles.unlockBtnText}>Unlock all</Text>
+                <View style={styles.unlockIconBadge}>
+                  <Ionicons name="lock-open" size={20} color={COLORS.textDark} />
+                </View>
+              </View>
             </TouchableOpacity>
             <TouchableOpacity style={styles.freeTestBtn}>
               <Text style={styles.freeTestBtnText}>Take a free test</Text>
@@ -192,13 +197,13 @@ function StudyScreen({ masteryScore, dailyStreak }) {
             </View>
           </View>
           <View style={styles.readinessRight}>
-            <Text style={styles.readinessTitle}>CA Notary Exam</Text>
+            <Text style={styles.readinessTitle}>Notary: Readiness Score</Text>
             <Text style={styles.readinessSubtitle}>45 questions</Text>
           </View>
         </View>
 
         {/* Section Title */}
-        <Text style={styles.sectionTitle}>CA Notary exam modes</Text>
+        <Text style={styles.sectionTitle}>California Notary Exam Prep</Text>
 
         {/* Quiz Grid */}
         <View style={styles.quizGrid}>
@@ -376,9 +381,9 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: COLORS.primary,
-    paddingTop: 8,
+    paddingTop: 12,
     paddingHorizontal: 16,
-    paddingBottom: 20,
+    paddingBottom: 28,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
   },
@@ -401,22 +406,22 @@ const styles = StyleSheet.create({
   calendarRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 26,
   },
   calendarDay: {
     alignItems: 'center',
     marginRight: 8,
   },
   calendarDayText: {
-    fontSize: 11,
+    fontSize: 12,
     color: 'rgba(255,255,255,0.7)',
     fontFamily: 'Inter_500Medium',
-    marginBottom: 6,
+    marginBottom: 8,
   },
   calendarDateCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -434,12 +439,12 @@ const styles = StyleSheet.create({
   streakBadge: {
     marginLeft: 'auto',
     backgroundColor: 'rgba(255,255,255,0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
   },
   streakText: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.white,
     fontFamily: 'Inter_500Medium',
   },
@@ -452,24 +457,38 @@ const styles = StyleSheet.create({
   unlockBtn: {
     flex: 1,
     backgroundColor: COLORS.accent,
-    paddingVertical: 14,
-    borderRadius: 12,
+    paddingVertical: 18,
+    minHeight: 60,
+    borderRadius: 16,
     alignItems: 'center',
   },
   unlockBtnText: {
-    fontSize: 15,
+    fontSize: 17,
     fontFamily: 'Inter_700Bold',
     color: COLORS.textDark,
+  },
+  unlockBtnContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  unlockIconBadge: {
+    marginLeft: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(15,23,42,0.06)',
   },
   freeTestBtn: {
     flex: 1,
     backgroundColor: COLORS.white,
-    paddingVertical: 14,
-    borderRadius: 12,
+    paddingVertical: 18,
+    minHeight: 60,
+    borderRadius: 16,
     alignItems: 'center',
   },
   freeTestBtnText: {
-    fontSize: 15,
+    fontSize: 17,
     fontFamily: 'Inter_600SemiBold',
     color: COLORS.textDark,
   },
@@ -477,21 +496,21 @@ const styles = StyleSheet.create({
   // ===== READINESS CARD =====
   readinessCard: {
     backgroundColor: COLORS.primary,
-    borderRadius: 16,
-    padding: 20,
+    borderRadius: 20,
+    padding: 22,
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 24,
+    marginTop: 22,
+    marginBottom: 28,
   },
   readinessLeft: {
     marginRight: 16,
   },
   progressRing: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    borderWidth: 6,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    borderWidth: 8,
     borderColor: 'rgba(255,255,255,0.3)',
     borderTopColor: COLORS.accent,
     borderRightColor: COLORS.accent,
@@ -499,7 +518,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   progressText: {
-    fontSize: 18,
+    fontSize: 20,
     fontFamily: 'Inter_700Bold',
     color: COLORS.white,
   },
@@ -507,13 +526,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   readinessTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontFamily: 'Inter_700Bold',
     color: COLORS.white,
     marginBottom: 4,
   },
   readinessSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontFamily: 'Inter_500Medium',
     color: 'rgba(255,255,255,0.7)',
   },
