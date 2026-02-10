@@ -406,11 +406,12 @@ const styles = StyleSheet.create({
   calendarRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 26,
   },
   calendarDay: {
+    flex: 1,
     alignItems: 'center',
-    marginRight: 8,
   },
   calendarDayText: {
     fontSize: 12,
