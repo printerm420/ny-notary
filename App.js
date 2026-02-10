@@ -150,6 +150,9 @@ function StudyScreen({ masteryScore, dailyStreak }) {
             </TouchableOpacity>
           </View>
 
+          {/* Streak Text */}
+          <Text style={styles.streakText}> {dailyStreak} days streak</Text>
+
           {/* Calendar Week */}
           <View style={styles.calendarRow}>
             {days.map((day, index) => (
@@ -166,9 +169,6 @@ function StudyScreen({ masteryScore, dailyStreak }) {
                 </View>
               </View>
             ))}
-            <View style={styles.streakBadge}>
-              <Text style={styles.streakText}>{dailyStreak} days streak</Text>
-            </View>
           </View>
 
           {/* Action Buttons */}
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 4,
   },
   headerTitle: {
     fontSize: 32,
@@ -436,17 +436,12 @@ const styles = StyleSheet.create({
   calendarDateTextActive: {
     color: COLORS.primary,
   },
-  streakBadge: {
-    marginLeft: 'auto',
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 16,
-  },
   streakText: {
     fontSize: 12,
-    color: COLORS.white,
+    color: 'rgba(255,255,255,0.75)',
     fontFamily: 'Inter_500Medium',
+    marginBottom: 12,
+    marginLeft: 'auto',
   },
 
   // ===== ACTION BUTTONS =====
@@ -455,12 +450,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   unlockBtn: {
-    flex: 1,
+    flex: 1.2,
     backgroundColor: COLORS.accent,
     paddingVertical: 18,
     minHeight: 60,
     borderRadius: 16,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   unlockBtnText: {
     fontSize: 17,
@@ -481,16 +477,17 @@ const styles = StyleSheet.create({
   },
   freeTestBtn: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: 'rgba(255,255,255,0.25)',
     paddingVertical: 18,
     minHeight: 60,
     borderRadius: 16,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   freeTestBtnText: {
-    fontSize: 17,
+    fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
-    color: COLORS.textDark,
+    color: COLORS.white,
   },
 
   // ===== READINESS CARD =====
