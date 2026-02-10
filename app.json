@@ -3,6 +3,7 @@
     "name": "notary-app",
     "slug": "notary-app",
     "version": "1.0.0",
+    "displayName": "CA Notary",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,7 +15,8 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.printerm.notaryapp"
+      "bundleIdentifier": "com.canotary.app",
+      "icon": "./assets/icon.png"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +24,7 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.printerm.notaryapp"
+      "package": "com.canotary.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
