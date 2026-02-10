@@ -222,13 +222,14 @@ function StudyScreen({ masteryScore, dailyStreak }) {
           {/* Quick 10 Quiz */}
           <TouchableOpacity style={styles.quizCard}>
             <Text style={styles.quizCardSubtitle}>10 questions</Text>
-            <Text style={styles.quizCardTitle}>quick exam</Text>
+            <Text style={styles.quizCardTitle}>Quick Exam</Text>
             <Text style={styles.quizCardNumber}>10</Text>
           </TouchableOpacity>
 
           {/* Random Exam */}
           <TouchableOpacity style={styles.quizCard}>
-            <Text style={styles.quizCardTitle}>Random exam</Text>
+            <Text style={styles.quizCardTitle}>Random Set</Text>
+            <Text style={styles.quizCardTitle}>Exam</Text>
             <View style={styles.quizCardIconContainer}>
               <Ionicons name="shuffle" size={28} color={COLORS.primary} />
             </View>
@@ -236,8 +237,8 @@ function StudyScreen({ masteryScore, dailyStreak }) {
 
           {/* Missed Questions */}
           <TouchableOpacity style={styles.quizCard}>
-            <Text style={styles.quizCardTitle}>Missed</Text>
-            <Text style={styles.quizCardTitle}>questions set</Text>
+            <Text style={styles.quizCardTitle}>Missed </Text>
+            <Text style={styles.quizCardTitle}>Questions Set</Text>
             <View style={styles.quizCardIconContainer}>
               <Ionicons name="close" size={28} color="#EF4444" />
             </View>
@@ -270,9 +271,15 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
       <SafeAreaView style={styles.statsHeaderSafeArea} edges={['top']}>
         <View style={styles.statsHeader}>
           <Text style={styles.statsHeaderTitle}>Stats</Text>
-          <View style={styles.statsHeaderRight}>
-            <Text style={styles.passRateLabel}>Current pass rate</Text>
-            <Text style={styles.passRateValue}>{masteryScore}%</Text>
+          {/* Progress Bar */}
+          <View style={styles.passRateContainer}>
+            <View style={styles.passRateRow}>
+              <Text style={styles.passRateLabel}>Current pass rate</Text>
+              <Text style={styles.passRateValue}>{masteryScore}%</Text>
+            </View>
+            <View style={styles.progressBarTrack}>
+              <View style={[styles.progressBarFill, { width: `${Math.max(masteryScore, 2)}%` }]} />
+            </View>
           </View>
         </View>
       </SafeAreaView>
@@ -297,14 +304,15 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
           </View>
         </View>
 
-        {/* Rainbow Gauge */}
+        {/* Rainbow Gauge - 3 nested arcs */}
         <View style={styles.gaugeContainer}>
-          <View style={styles.rainbowGauge}>
-            <View style={[styles.gaugeArc, { backgroundColor: '#EF4444' }]} />
-            <View style={[styles.gaugeArc, { backgroundColor: '#F97316' }]} />
-            <View style={[styles.gaugeArc, { backgroundColor: '#FACC15' }]} />
-            <View style={[styles.gaugeArc, { backgroundColor: '#84CC16' }]} />
-            <View style={[styles.gaugeArc, { backgroundColor: '#22C55E' }]} />
+          <View style={styles.gaugeWrapper}>
+            {/* Blue outer arc */}
+            <View style={styles.gaugeArcOuter} />
+            {/* Yellow middle arc */}
+            <View style={styles.gaugeArcMiddle} />
+            {/* Red inner arc */}
+            <View style={styles.gaugeArcInner} />
           </View>
         </View>
 
@@ -495,7 +503,7 @@ const styles = StyleSheet.create({
   readinessCard: {
     backgroundColor: COLORS.primary,
     borderRadius: 20,
-    padding: 22,
+    padding: 20,
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 20,
@@ -645,36 +653,49 @@ const styles = StyleSheet.create({
 
   // ===== STATS HEADER =====
   statsHeaderSafeArea: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.primary,
   },
   statsHeader: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.primary,
     paddingTop: 8,
     paddingHorizontal: 20,
-    paddingBottom: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    paddingBottom: 24,
   },
   statsHeaderTitle: {
     fontSize: 32,
     fontFamily: 'Inter_700Bold',
-    color: COLORS.textDark,
+    color: COLORS.white,
+    marginBottom: 16,
   },
-  statsHeaderRight: {
-    alignItems: 'flex-end',
+  passRateContainer: {
+    width: '100%',
+  },
+  passRateRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
   },
   passRateLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: 'Inter_500Medium',
-    color: COLORS.textMuted,
+    color: 'rgba(255,255,255,0.8)',
   },
   passRateValue: {
-    fontSize: 24,
+    fontSize: 16,
     fontFamily: 'Inter_700Bold',
-    color: COLORS.textDark,
+    color: COLORS.white,
+  },
+  progressBarTrack: {
+    height: 8,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    height: '100%',
+    backgroundColor: COLORS.accent,
+    borderRadius: 4,
   },
 
   // ===== STATS SUMMARY =====
@@ -689,9 +710,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statsSummaryLabel: {
-    fontSize: 11,
-    fontFamily: 'Inter_500Medium',
-    color: COLORS.textMuted,
+    fontSize: 13,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.textDark,
     marginBottom: 6,
   },
   statsDot: {
@@ -702,7 +723,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   statsSummaryValue: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: 'Inter_700Bold',
     color: COLORS.textDark,
   },
@@ -712,15 +733,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 30,
   },
-  rainbowGauge: {
-    flexDirection: 'row',
-    gap: 4,
+  gaugeWrapper: {
+    width: 240,
+    height: 130,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
   },
-  gaugeArc: {
-    width: 50,
-    height: 24,
-    borderTopLeftRadius: 50,
-    borderTopRightRadius: 50,
+  gaugeArcOuter: {
+    position: 'absolute',
+    bottom: 0,
+    width: 240,
+    height: 120,
+    borderTopLeftRadius: 120,
+    borderTopRightRadius: 120,
+    borderWidth: 24,
+    borderBottomWidth: 0,
+    borderColor: 'rgba(59, 76, 202, 0.3)',
+  },
+  gaugeArcMiddle: {
+    position: 'absolute',
+    bottom: 0,
+    width: 192,
+    height: 96,
+    borderTopLeftRadius: 96,
+    borderTopRightRadius: 96,
+    borderWidth: 24,
+    borderBottomWidth: 0,
+    borderColor: 'rgba(250, 204, 21, 0.4)',
+  },
+  gaugeArcInner: {
+    position: 'absolute',
+    bottom: 0,
+    width: 144,
+    height: 72,
+    borderTopLeftRadius: 72,
+    borderTopRightRadius: 72,
+    borderWidth: 24,
+    borderBottomWidth: 0,
+    borderColor: 'rgba(239, 68, 68, 0.35)',
   },
 
   // ===== STATS LIST =====
@@ -739,15 +789,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: 18,
   },
   statsRowLabel: {
-    fontSize: 15,
+    fontSize: 17,
     fontFamily: 'Inter_500Medium',
     color: COLORS.textDark,
   },
   statsRowValue: {
-    fontSize: 15,
+    fontSize: 17,
     fontFamily: 'Inter_700Bold',
     color: COLORS.textDark,
   },
