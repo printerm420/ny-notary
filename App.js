@@ -87,6 +87,76 @@ const shuffleArray = (arr) => {
   return a;
 };
 
+// ========== PURE RN PROGRESS COMPONENTS (no SVG) ==========
+
+// Circular progress ring using the half-circle rotation technique
+function ProgressCircle({ percent, size = 84, strokeWidth = 8 }) {
+  const p = Math.min(Math.max(percent, 0), 100);
+  const half = size / 2;
+  const gold = '#FACC15';
+  const dim = 'rgba(255,255,255,0.25)';
+
+  // Degrees of fill: 0% = 0°, 100% = 360°
+  const totalDeg = (p / 100) * 360;
+  // Right half covers first 180° (0-50%), left half covers last 180° (50-100%)
+  const rightDeg = Math.min(totalDeg, 180);
+  const leftDeg = Math.max(totalDeg - 180, 0);
+
+  const baseCircle = { width: size, height: size, borderRadius: half, borderWidth: strokeWidth, position: 'absolute' };
+  // Right clip needs top+right gold, bottom+left transparent
+  const rightHalf = { ...baseCircle, borderTopColor: gold, borderRightColor: gold, borderBottomColor: 'transparent', borderLeftColor: 'transparent' };
+  // Left clip needs bottom+left gold, top+right transparent
+  const leftHalf = { ...baseCircle, borderBottomColor: gold, borderLeftColor: gold, borderTopColor: 'transparent', borderRightColor: 'transparent' };
+
+  return (
+    <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
+      {/* Background ring */}
+      <View style={{ position: 'absolute', width: size, height: size, borderRadius: half, borderWidth: strokeWidth, borderColor: dim }} />
+
+      {/* Right half clip (first 0-50%) */}
+      <View style={{ position: 'absolute', width: half, height: size, left: half, top: 0, overflow: 'hidden' }}>
+        <View style={[rightHalf, { left: -half, transform: [{ rotate: `${rightDeg - 180}deg` }] }]} />
+      </View>
+
+      {/* Left half clip (50-100%) */}
+      {p > 50 && (
+        <View style={{ position: 'absolute', width: half, height: size, left: 0, top: 0, overflow: 'hidden' }}>
+          <View style={[leftHalf, { left: 0, transform: [{ rotate: `${leftDeg - 180}deg` }] }]} />
+        </View>
+      )}
+
+      {/* Center text */}
+      <Text style={{ fontSize: 20, fontFamily: 'Inter_700Bold', color: '#FFFFFF' }}>{p}%</Text>
+    </View>
+  );
+}
+
+// Semi-circle gauge arcs using per-side border coloring
+function GaugeArcs({ outerPct, middlePct, innerPct }) {
+  const renderArc = (arcWidth, arcHeight, dimColor, brightColor, pct) => {
+    const borderW = 22;
+    // 3 visible sides: left (0-33%), top (33-66%), right (66-100%)
+    return (
+      <View style={{
+        position: 'absolute', bottom: 0, width: arcWidth, height: arcHeight, alignSelf: 'center',
+        borderTopLeftRadius: arcWidth / 2, borderTopRightRadius: arcWidth / 2,
+        borderWidth: borderW, borderBottomWidth: 0,
+        borderLeftColor: pct > 0 ? brightColor : dimColor,
+        borderTopColor: pct > 33 ? brightColor : dimColor,
+        borderRightColor: pct > 66 ? brightColor : dimColor,
+      }} />
+    );
+  };
+
+  return (
+    <View style={{ width: 240, height: 130, alignItems: 'center', justifyContent: 'flex-end' }}>
+      {renderArc(240, 120, 'rgba(59,76,202,0.2)', 'rgba(59,76,202,0.85)', outerPct)}
+      {renderArc(192, 96, 'rgba(250,204,21,0.2)', 'rgba(250,204,21,0.85)', middlePct)}
+      {renderArc(144, 72, 'rgba(239,68,68,0.2)', 'rgba(239,68,68,0.85)', innerPct)}
+    </View>
+  );
+}
+
 // ========== QUESTION BANK (138 questions) ==========
 const QUESTIONS = [
   { id: 1, q: "What is one requirement for becoming a California Notary Public?", o: ["Be under 18 years of age", "Have a criminal record", "Not pass an exam", "Be a legal resident of California"], a: 3 },
@@ -358,6 +428,7 @@ export default function App() {
         {currentScreen === 'study' && (
           <StudyScreen
             masteryScore={masteryScore}
+            correctAnswers={correctAnswers}
             dailyStreak={dailyStreak}
             studiedDays={studiedDays}
             onTodayQuestion={startTodayQuestion}
@@ -408,8 +479,10 @@ export default function App() {
 }
 
 // ========== STUDY SCREEN ==========
-function StudyScreen({ masteryScore, dailyStreak, studiedDays, onTodayQuestion, onFreeTest, onSettings }) {
+function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, onTodayQuestion, onFreeTest, onSettings }) {
   const weekDays = getWeekDays();
+  // Conversion-optimized readiness: each correct answer = 1%, cap at 100
+  const readinessPercent = Math.min(correctAnswers || 0, 100);
 
   return (
     <View style={styles.screen}>
@@ -458,13 +531,11 @@ function StudyScreen({ masteryScore, dailyStreak, studiedDays, onTodayQuestion, 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.readinessCard}>
           <View style={styles.readinessLeft}>
-            <View style={styles.progressRing}>
-              <Text style={styles.progressText}>{masteryScore}%</Text>
-            </View>
+            <ProgressCircle percent={readinessPercent} size={84} strokeWidth={8} />
           </View>
           <View style={styles.readinessRight}>
             <Text style={styles.readinessTitle}>Notary: Readiness Score</Text>
-            <Text style={styles.readinessSubtitle}>138 questions</Text>
+            <Text style={styles.readinessSubtitleGold}>{readinessPercent}% complete</Text>
           </View>
         </View>
 
@@ -660,6 +731,10 @@ function ResultsScreen({ results, onHome }) {
 // ========== STATS SCREEN ==========
 function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestions, dailyStreak, longestStreak }) {
   const passRate = answeredQuestions > 0 ? Math.round((correctAnswers / answeredQuestions) * 100) : 0;
+  // Gauge percentages: outer=tests(max 20), middle=correct(max 138), inner=answered(max 138)
+  const outerPct = Math.min(Math.round((totalTests / 20) * 100), 100);
+  const middlePct = Math.min(Math.round((correctAnswers / 138) * 100), 100);
+  const innerPct = Math.min(Math.round((answeredQuestions / 138) * 100), 100);
   return (
     <View style={styles.screen}>
       <SafeAreaView style={styles.statsHeaderSafeArea} edges={['top']}>
@@ -697,10 +772,10 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
         </View>
 
         <View style={styles.gaugeContainer}>
-          <View style={styles.gaugeWrapper}>
-            <View style={styles.gaugeArcOuter} />
-            <View style={styles.gaugeArcMiddle} />
-            <View style={styles.gaugeArcInner} />
+          <GaugeArcs outerPct={outerPct} middlePct={middlePct} innerPct={innerPct} />
+          <View style={{ position: 'absolute', bottom: 10, alignItems: 'center' }}>
+            <Text style={{ fontSize: 22, fontFamily: 'Inter_700Bold', color: COLORS.textDark }}>{masteryScore}%</Text>
+            <Text style={{ fontSize: 11, fontFamily: 'Inter_500Medium', color: COLORS.textMuted }}>readiness</Text>
           </View>
         </View>
 
@@ -963,22 +1038,7 @@ const styles = StyleSheet.create({
   readinessLeft: {
     marginRight: 16,
   },
-  progressRing: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    borderWidth: 8,
-    borderColor: 'rgba(255,255,255,0.3)',
-    borderTopColor: COLORS.accent,
-    borderRightColor: COLORS.accent,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  progressText: {
-    fontSize: 20,
-    fontFamily: 'Inter_700Bold',
-    color: COLORS.white,
-  },
+  // progressRing and progressText replaced by ProgressCircle SVG component
   readinessRight: {
     flex: 1,
   },
@@ -992,6 +1052,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: 'Inter_500Medium',
     color: 'rgba(255,255,255,0.7)',
+  },
+  readinessSubtitleGold: {
+    fontSize: 15,
+    fontFamily: 'Inter_700Bold',
+    color: '#FACC15',
   },
 
   // ===== SECTION TITLE =====
@@ -1183,45 +1248,6 @@ const styles = StyleSheet.create({
   gaugeContainer: {
     alignItems: 'center',
     paddingVertical: 30,
-  },
-  gaugeWrapper: {
-    width: 240,
-    height: 130,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  gaugeArcOuter: {
-    position: 'absolute',
-    bottom: 0,
-    width: 240,
-    height: 120,
-    borderTopLeftRadius: 120,
-    borderTopRightRadius: 120,
-    borderWidth: 24,
-    borderBottomWidth: 0,
-    borderColor: 'rgba(59, 76, 202, 0.3)',
-  },
-  gaugeArcMiddle: {
-    position: 'absolute',
-    bottom: 0,
-    width: 192,
-    height: 96,
-    borderTopLeftRadius: 96,
-    borderTopRightRadius: 96,
-    borderWidth: 24,
-    borderBottomWidth: 0,
-    borderColor: 'rgba(250, 204, 21, 0.4)',
-  },
-  gaugeArcInner: {
-    position: 'absolute',
-    bottom: 0,
-    width: 144,
-    height: 72,
-    borderTopLeftRadius: 72,
-    borderTopRightRadius: 72,
-    borderWidth: 24,
-    borderBottomWidth: 0,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
   },
 
   // ===== STATS LIST =====
