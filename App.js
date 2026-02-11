@@ -9,6 +9,7 @@ import {
   Dimensions,
   Platform,
   Alert,
+  Linking,
 } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -34,6 +35,10 @@ const COLORS = {
   cardYellow: '#FEF3C7',
   cardYellowBorder: '#FDE68A',
 };
+
+// ========== EXTERNAL LINKS ==========
+const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const PRIVACY_POLICY_URL = 'https://various-golf-5ef.notion.site/CA-Notary-Privacy-Policy-3044715154f580a691fec105e785b0b2?pvs=74';
 
 // ========== PAYWALL PLACEHOLDER ==========
 const showPaywall = () => {
@@ -344,7 +349,7 @@ export default function App() {
     return (<View style={styles.loadingContainer}><Text>Loading...</Text></View>);
   }
 
-  const showTabs = currentScreen === 'study' || currentScreen === 'stats';
+  const showTabs = currentScreen === 'study' || currentScreen === 'stats' || currentScreen === 'settings';
 
   return (
     <SafeAreaProvider>
@@ -357,7 +362,7 @@ export default function App() {
             studiedDays={studiedDays}
             onTodayQuestion={startTodayQuestion}
             onFreeTest={startFreeTest}
-            onSettings={() => { }}
+            onSettings={() => setCurrentScreen('settings')}
           />
         )}
         {currentScreen === 'stats' && (
@@ -381,12 +386,15 @@ export default function App() {
         {currentScreen === 'results' && (
           <ResultsScreen results={quizResults} onHome={goHome} />
         )}
+        {currentScreen === 'settings' && (
+          <SettingsScreen onBack={() => setCurrentScreen('study')} />
+        )}
 
         {showTabs && (
           <View style={styles.tabBar}>
             <TouchableOpacity style={styles.tab} onPress={() => setCurrentScreen('study')}>
-              <Ionicons name={currentScreen === 'study' ? 'book' : 'book-outline'} size={24} color={currentScreen === 'study' ? COLORS.primary : COLORS.textMuted} />
-              <Text style={[styles.tabLabel, currentScreen === 'study' && styles.tabLabelActive]}>Study</Text>
+              <Ionicons name={currentScreen === 'study' || currentScreen === 'settings' ? 'book' : 'book-outline'} size={24} color={currentScreen === 'study' || currentScreen === 'settings' ? COLORS.primary : COLORS.textMuted} />
+              <Text style={[styles.tabLabel, (currentScreen === 'study' || currentScreen === 'settings') && styles.tabLabelActive]}>Study</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.tab} onPress={() => setCurrentScreen('stats')}>
               <Ionicons name={currentScreen === 'stats' ? 'stats-chart' : 'stats-chart-outline'} size={24} color={currentScreen === 'stats' ? COLORS.primary : COLORS.textMuted} />
@@ -733,6 +741,72 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
           </View>
           <Text style={styles.promoEmoji}>🏆</Text>
         </TouchableOpacity>
+
+        <View style={{ height: 24 }} />
+      </ScrollView>
+    </View>
+  );
+}
+
+// ========== SETTINGS SCREEN ==========
+function SettingsScreen({ onBack }) {
+  const openUrl = (url) => {
+    Linking.openURL(url).catch(() => Alert.alert('Error', 'Could not open link.'));
+  };
+
+  return (
+    <View style={styles.screen}>
+      <SafeAreaView style={styles.headerSafeArea} edges={['top']}>
+        <View style={styles.settingsHeader}>
+          <TouchableOpacity onPress={onBack} style={styles.settingsBackBtn}>
+            <Ionicons name="chevron-back" size={28} color={COLORS.white} />
+          </TouchableOpacity>
+          <Text style={styles.settingsHeaderTitle}>Settings</Text>
+          <View style={{ width: 36 }} />
+        </View>
+      </SafeAreaView>
+
+      <ScrollView style={styles.settingsContent} showsVerticalScrollIndicator={false}>
+        <Text style={styles.settingsLabel}>Your locale</Text>
+        <Text style={styles.settingsValue}>🇺🇸 United States, California</Text>
+
+        <Text style={[styles.settingsLabel, { marginTop: 20 }]}>Your language</Text>
+        <Text style={styles.settingsValue}>🇬🇧 English</Text>
+
+        <TouchableOpacity style={styles.settingsUnlockCard} onPress={showPaywall}>
+          <View>
+            <Text style={styles.settingsUnlockSmall}>Unlock</Text>
+            <Text style={styles.settingsUnlockLarge}>Premium</Text>
+          </View>
+          <Ionicons name="lock-closed" size={24} color={COLORS.textDark} />
+        </TouchableOpacity>
+
+        <View style={styles.settingsList}>
+          <View style={styles.settingsRow}>
+            <Text style={styles.settingsRowLabel}>Exam mode</Text>
+            <Text style={styles.settingsRowValue}>Full set</Text>
+          </View>
+          <View style={styles.settingsDivider} />
+          <View style={styles.settingsRow}>
+            <Text style={styles.settingsRowLabel}>Locale</Text>
+            <Text style={styles.settingsRowValue}>🇺🇸 CA, USA</Text>
+          </View>
+          <View style={styles.settingsDivider} />
+          <View style={styles.settingsRow}>
+            <Text style={styles.settingsRowLabel}>Topics</Text>
+            <Text style={styles.settingsRowValue}>All</Text>
+          </View>
+          <View style={styles.settingsDivider} />
+          <TouchableOpacity style={styles.settingsRow} onPress={() => openUrl(APPLE_EULA_URL)} activeOpacity={0.7}>
+            <Text style={styles.settingsRowLabel}>Terms of use</Text>
+            <Ionicons name="chevron-forward" size={22} color={COLORS.textMuted} />
+          </TouchableOpacity>
+          <View style={styles.settingsDivider} />
+          <TouchableOpacity style={styles.settingsRow} onPress={() => openUrl(PRIVACY_POLICY_URL)} activeOpacity={0.7}>
+            <Text style={styles.settingsRowLabel}>Privacy policy</Text>
+            <Ionicons name="chevron-forward" size={22} color={COLORS.textMuted} />
+          </TouchableOpacity>
+        </View>
 
         <View style={{ height: 24 }} />
       </ScrollView>
@@ -1179,6 +1253,97 @@ const styles = StyleSheet.create({
     color: COLORS.textDark,
   },
   statsDivider: {
+    height: 1,
+    backgroundColor: COLORS.border,
+  },
+
+  // ===== SETTINGS =====
+  settingsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: COLORS.primary,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    paddingBottom: 28,
+  },
+  settingsBackBtn: {
+    padding: 4,
+  },
+  settingsHeaderTitle: {
+    fontSize: 22,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.white,
+  },
+  settingsContent: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 20,
+  },
+  settingsLabel: {
+    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    color: COLORS.textMuted,
+    marginBottom: 4,
+  },
+  settingsValue: {
+    fontSize: 17,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.textDark,
+    marginBottom: 4,
+  },
+  settingsUnlockCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: COLORS.accent,
+    borderRadius: 16,
+    padding: 20,
+    marginTop: 24,
+  },
+  settingsUnlockSmall: {
+    fontSize: 14,
+    fontFamily: 'Inter_500Medium',
+    color: COLORS.textDark,
+    marginBottom: 2,
+  },
+  settingsUnlockLarge: {
+    fontSize: 22,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.textDark,
+  },
+  settingsList: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    marginTop: 24,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  settingsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 18,
+    paddingHorizontal: 20,
+    backgroundColor: COLORS.white,
+  },
+  settingsRowLabel: {
+    fontSize: 17,
+    fontFamily: 'Inter_500Medium',
+    color: COLORS.textDark,
+  },
+  settingsRowValue: {
+    fontSize: 17,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.primary,
+  },
+  settingsDivider: {
     height: 1,
     backgroundColor: COLORS.border,
   },
