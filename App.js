@@ -343,7 +343,7 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
           <View style={styles.statsDivider} />
 
           <View style={styles.statsRow}>
-            <Text style={styles.statsRowLabel}>Learned flashcard sets</Text>
+            <Text style={styles.statsRowLabel}>Learned Exam Sets</Text>
             <Text style={styles.statsRowValue}>0</Text>
           </View>
         </View>
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statsSummaryLabel: {
-    fontSize: 13,
+    fontSize: 16,
     fontFamily: 'Inter_600SemiBold',
     color: COLORS.textDark,
     marginBottom: 6,
