@@ -309,6 +309,7 @@ export default function App() {
   const [answeredQuestions, setAnsweredQuestions] = useState(0);
   const [studiedDays, setStudiedDays] = useState([]);
   const [freeTestUsed, setFreeTestUsed] = useState(false);
+  const [lastFreeTestResults, setLastFreeTestResults] = useState(null);
   const [todayQuestionDate, setTodayQuestionDate] = useState('');
   const [missedIds, setMissedIds] = useState([]);
   const [quizQuestions, setQuizQuestions] = useState([]);
@@ -332,6 +333,9 @@ export default function App() {
         setAnsweredQuestions(p.answeredQuestions || 0);
         setStudiedDays(p.studiedDays || []);
         setFreeTestUsed(p.freeTestUsed || false);
+        if (p.lastFreeTestCorrect != null && p.lastFreeTestTotal != null) {
+          setLastFreeTestResults({ correct: p.lastFreeTestCorrect, total: p.lastFreeTestTotal });
+        }
         setTodayQuestionDate(p.todayQuestionDate || '');
         setMissedIds(p.missedIds || []);
       }
@@ -375,7 +379,13 @@ export default function App() {
   };
 
   const startFreeTest = async () => {
-    if (freeTestUsed) { showPaywall(); return; }
+    // If they already took the free test AND we have their results saved, show results
+    if (freeTestUsed && lastFreeTestResults) {
+      setQuizResults(lastFreeTestResults);
+      setCurrentScreen('results');
+      return;
+    }
+    // Otherwise let them take (or retake) the test - handles stale data migration
     const picked = shuffleArray(QUESTIONS).slice(0, 5);
     setQuizQuestions(picked);
     setQuizTitle('Free Test');
@@ -402,7 +412,10 @@ export default function App() {
     }
     if (quizTitle === 'Free Test') {
       setFreeTestUsed(true);
+      setLastFreeTestResults({ correct, total });
       updates.freeTestUsed = true;
+      updates.lastFreeTestCorrect = correct;
+      updates.lastFreeTestTotal = total;
     }
     await saveData(updates);
     if (quizTitle === 'Free Test') {
