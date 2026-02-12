@@ -114,9 +114,11 @@ function ProgressCircle({ percent, size = 84, strokeWidth = 8 }) {
       <View style={{ position: 'absolute', width: size, height: size, borderRadius: half, borderWidth: strokeWidth, borderColor: dim }} />
 
       {/* Right half clip (first 0-50%) */}
-      <View style={{ position: 'absolute', width: half, height: size, left: half, top: 0, overflow: 'hidden' }}>
-        <View style={[rightHalf, { left: -half, transform: [{ rotate: `${rightDeg - 180}deg` }] }]} />
-      </View>
+      {p > 0 && (
+        <View style={{ position: 'absolute', width: half, height: size, left: half, top: 0, overflow: 'hidden' }}>
+          <View style={[rightHalf, { left: -half, transform: [{ rotate: `${rightDeg - 180}deg` }] }]} />
+        </View>
+      )}
 
       {/* Left half clip (50-100%) */}
       {p > 50 && (
