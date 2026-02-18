@@ -44,7 +44,7 @@ const PRIVACY_POLICY_URL = 'https://various-golf-5ef.notion.site/CA-Notary-Priva
 
 // ========== REVENUECAT CONFIG ==========
 const REVENUECAT_API_KEY = 'appl_JldHlyPucQbNqaelPzRSBkaWxxb';
-const ENTITLEMENT_ID = 'ca notary prep pro';
+const ENTITLEMENT_ID = 'CA Notary Prep Pro';
 
 // ========== HELPERS ==========
 const getDateStr = (d) => d.toISOString().split('T')[0];
@@ -326,6 +326,16 @@ export default function App() {
         Purchases.setLogLevel(LOG_LEVEL.DEBUG);
         await Purchases.configure({ apiKey: REVENUECAT_API_KEY });
         console.log('[RevenueCat] Initialized successfully');
+        
+        // Add listener for customer info updates (fires on purchase)
+        Purchases.addCustomerInfoUpdateListener((info) => {
+          console.log('[RevenueCat] Customer info updated');
+          console.log('[RevenueCat] Active entitlements:', Object.keys(info.entitlements.active));
+          const isActive = info.entitlements.active[ENTITLEMENT_ID] !== undefined;
+          console.log('[RevenueCat] isPro after update:', isActive);
+          setIsPro(isActive);
+        });
+        
         await checkEntitlement();
       } catch (e) {
         console.log('[RevenueCat] Init error:', e);
@@ -335,30 +345,45 @@ export default function App() {
     loadUserData();
   }, []);
 
-  const checkEntitlement = async () => {
+  const checkEntitlement = async (showDebugAlert = false) => {
     try {
       const customerInfo = await Purchases.getCustomerInfo();
+      const activeEntitlements = Object.keys(customerInfo.entitlements.active);
+      console.log('[RevenueCat] All entitlements:', JSON.stringify(customerInfo.entitlements, null, 2));
+      console.log('[RevenueCat] Active entitlements:', activeEntitlements);
       const isActive = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
       setIsPro(isActive);
-      console.log('[RevenueCat] Entitlement check:', isActive ? 'PRO' : 'FREE');
+      console.log('[RevenueCat] Entitlement check - looking for:', ENTITLEMENT_ID);
+      console.log('[RevenueCat] Entitlement check result:', isActive ? 'PRO' : 'FREE');
+      
+      if (showDebugAlert) {
+        Alert.alert(
+          'Entitlement Debug',
+          `Looking for: "${ENTITLEMENT_ID}"\n\nActive entitlements: ${activeEntitlements.length > 0 ? activeEntitlements.join(', ') : 'NONE'}\n\nisPro: ${isActive}`
+        );
+      }
+      
       return isActive;
     } catch (e) {
       console.log('[RevenueCat] Entitlement check error:', e);
+      if (showDebugAlert) {
+        Alert.alert('Error', `Entitlement check failed: ${e.message}`);
+      }
       return false;
     }
   };
 
   const showPaywall = async () => {
     try {
-      const paywallResult = await RevenueCatUI.presentPaywallIfNeeded({
-        requiredEntitlementIdentifier: ENTITLEMENT_ID,
-      });
+      // Always show the paywall (not "IfNeeded") so user can purchase
+      const paywallResult = await RevenueCatUI.presentPaywall();
       console.log('[RevenueCat] Paywall result:', paywallResult);
       
       // Check entitlement after paywall closes
       const nowPro = await checkEntitlement();
+      console.log('[RevenueCat] After paywall close, isPro:', nowPro);
       if (nowPro) {
-        console.log('[RevenueCat] Purchase successful, user is now PRO');
+        Alert.alert('Welcome!', 'You now have full access to all questions and features!');
       }
     } catch (e) {
       console.log('[RevenueCat] Paywall error:', e);
@@ -437,13 +462,41 @@ export default function App() {
     setCurrentScreen('quiz');
   };
 
-  const finishQuiz = async (correct, total, missed) => {
+  const startQuickExam = () => {
+    const picked = shuffleArray(QUESTIONS).slice(0, 10);
+    setQuizQuestions(picked);
+    setQuizTitle('Quick Exam');
+    setCurrentScreen('quiz');
+  };
+
+  const startRandomSetExam = () => {
+    // Random 45-question set (like the actual CA notary exam)
+    const picked = shuffleArray(QUESTIONS).slice(0, 45);
+    setQuizQuestions(picked);
+    setQuizTitle('Random Set Exam');
+    setCurrentScreen('quiz');
+  };
+
+  const startMissedQuestions = () => {
+    if (missedIds.length === 0) {
+      Alert.alert('No Missed Questions', 'You haven\'t missed any questions yet. Keep practicing!');
+      return;
+    }
+    const missedQuestions = QUESTIONS.filter(q => missedIds.includes(q.id));
+    setQuizQuestions(shuffleArray(missedQuestions));
+    setQuizTitle('Missed Questions');
+    setCurrentScreen('quiz');
+  };
+
+  const finishQuiz = async (correct, total, missed, answeredCorrectlyIds = []) => {
     await markStudied();
     const newCorrect = correctAnswers + correct;
     const newAnswered = answeredQuestions + total;
     const newTests = totalTests + (total > 1 ? 1 : 0);
     const newMastery = Math.round((newCorrect / 138) * 100);
-    const newMissed = [...new Set([...missedIds, ...missed])];
+    // Add new misses, but remove questions that were answered correctly this time
+    const afterRemovingCorrect = missedIds.filter(id => !answeredCorrectlyIds.includes(id));
+    const newMissed = [...new Set([...afterRemovingCorrect, ...missed])];
     setCorrectAnswers(newCorrect);
     setAnsweredQuestions(newAnswered);
     setTotalTests(newTests);
@@ -489,10 +542,16 @@ export default function App() {
             correctAnswers={correctAnswers}
             dailyStreak={dailyStreak}
             studiedDays={studiedDays}
+            missedIds={missedIds}
+            isPro={isPro}
             onTodayQuestion={startTodayQuestion}
             onFreeTest={startFreeTest}
+            onQuickExam={() => startQuickExam()}
+            onRandomSetExam={() => startRandomSetExam()}
+            onMissedQuestions={() => startMissedQuestions()}
             onSettings={() => setCurrentScreen('settings')}
             onPaywall={showPaywall}
+            onDebugEntitlement={() => checkEntitlement(true)}
           />
         )}
         {currentScreen === 'stats' && (
@@ -539,10 +598,11 @@ export default function App() {
 }
 
 // ========== STUDY SCREEN ==========
-function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, onTodayQuestion, onFreeTest, onSettings, onPaywall }) {
+function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, missedIds, isPro, onTodayQuestion, onFreeTest, onQuickExam, onRandomSetExam, onMissedQuestions, onSettings, onPaywall, onDebugEntitlement }) {
   const weekDays = getWeekDays();
   // Conversion-optimized readiness: each correct answer = 1%, cap at 100
   const readinessPercent = Math.min(correctAnswers || 0, 100);
+  const missedCount = missedIds?.length || 0;
 
   return (
     <View style={styles.screen}>
@@ -550,7 +610,11 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, o
         <View style={styles.header}>
           <View style={styles.headerTop}>
             <Text style={styles.headerTitle}>Study</Text>
-            <TouchableOpacity style={styles.settingsBtn} onPress={onSettings}>
+            <TouchableOpacity 
+              style={styles.settingsBtn} 
+              onPress={onSettings}
+              onLongPress={onDebugEntitlement}
+            >
               <Ionicons name="options-outline" size={24} color={COLORS.white} />
             </TouchableOpacity>
           </View>
@@ -613,15 +677,15 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, o
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.quizCard} onPress={onPaywall}>
-            <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>
+          <TouchableOpacity style={styles.quizCard} onPress={isPro ? onQuickExam : onPaywall}>
+            {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
             <Text style={styles.quizCardSubtitle}>10 questions</Text>
             <Text style={styles.quizCardTitle}>Quick Exam</Text>
             <Text style={styles.quizCardNumber}>10</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.quizCard} onPress={onPaywall}>
-            <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>
+          <TouchableOpacity style={styles.quizCard} onPress={isPro ? onRandomSetExam : onPaywall}>
+            {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
             <Text style={styles.quizCardTitle}>Random Set</Text>
             <Text style={styles.quizCardTitle}>Exam</Text>
             <View style={styles.quizCardIconContainer}>
@@ -629,10 +693,10 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, o
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.quizCard} onPress={onPaywall}>
-            <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>
-            <Text style={styles.quizCardTitle}>Missed </Text>
-            <Text style={styles.quizCardTitle}>Questions Set</Text>
+          <TouchableOpacity style={styles.quizCard} onPress={isPro ? onMissedQuestions : onPaywall}>
+            {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
+            <Text style={styles.quizCardTitle}>Missed</Text>
+            <Text style={styles.quizCardTitle}>Questions {missedCount > 0 ? `(${missedCount})` : ''}</Text>
             <View style={styles.quizCardIconContainer}>
               <Ionicons name="close" size={28} color="#EF4444" />
             </View>
@@ -663,6 +727,7 @@ function QuizScreen({ questions, title, onFinish, onBack }) {
   const [answered, setAnswered] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [missedList, setMissedList] = useState([]);
+  const [correctList, setCorrectList] = useState([]);
 
   const current = questions[currentIndex];
   const isLast = currentIndex === questions.length - 1;
@@ -674,6 +739,7 @@ function QuizScreen({ questions, title, onFinish, onBack }) {
     setAnswered(true);
     if (index === current.a) {
       setCorrectCount(c => c + 1);
+      setCorrectList(c => [...c, current.id]);
     } else {
       setMissedList(m => [...m, current.id]);
     }
@@ -681,8 +747,7 @@ function QuizScreen({ questions, title, onFinish, onBack }) {
 
   const handleNext = () => {
     if (isLast) {
-      const finalCorrect = selectedAnswer === current.a ? correctCount : correctCount;
-      onFinish(correctCount + (selectedAnswer === current.a ? 0 : 0), questions.length, missedList);
+      onFinish(correctCount, questions.length, missedList, correctList);
       return;
     }
     setCurrentIndex(i => i + 1);
@@ -690,9 +755,8 @@ function QuizScreen({ questions, title, onFinish, onBack }) {
     setAnswered(false);
   };
 
-  // We already counted in handleAnswer, so finishQuiz just uses correctCount
   const handleFinish = () => {
-    onFinish(correctCount, questions.length, missedList);
+    onFinish(correctCount, questions.length, missedList, correctList);
   };
 
   const getOptionStyle = (index) => {
