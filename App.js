@@ -764,7 +764,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.quizCard} onPress={isPro ? onMissedQuestions : onPaywall}>
-            {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
+          {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
             {missedCount > 0 && (
               <View style={styles.missedCountBadge}>
                 <Text style={styles.missedCountText}>{missedCount}</Text>
@@ -1352,7 +1352,7 @@ const styles = StyleSheet.create({
   missedCountBadge: {
     position: 'absolute',
     top: 10,
-    right: 10,
+    left: 10,
     backgroundColor: '#FEE2E2',
     borderRadius: 10,
     minWidth: 24,
@@ -1672,9 +1672,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     right: 12,
-    backgroundColor: 'rgba(0,0,0,0.05)',
-    borderRadius: 12,
-    padding: 4,
   },
 
   // ===== QUIZ SCREEN =====

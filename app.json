@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "CA Notary",
-    "slug": "CA Notary",
+    "slug": "notary-app",
     "version": "1.0.0",
     "displayName": "CA Notary",
     "orientation": "portrait",
@@ -39,6 +39,7 @@
       "eas": {
         "projectId": "7c6f3ee6-0a86-4043-8363-3b757f08e958"
       }
-    }
+    },
+    "owner": "printerm"
   }
 }
