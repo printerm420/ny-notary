@@ -310,7 +310,7 @@ export default function App() {
   const [studiedDays, setStudiedDays] = useState([]);
   const [freeTestUsed, setFreeTestUsed] = useState(false);
   const [lastFreeTestResults, setLastFreeTestResults] = useState(null);
-  const [todayQuestionDate, setTodayQuestionDate] = useState('');
+  const [todayQuestionTimestamp, setTodayQuestionTimestamp] = useState(null);
   const [missedIds, setMissedIds] = useState([]);
   const [quizQuestions, setQuizQuestions] = useState([]);
   const [quizTitle, setQuizTitle] = useState('');
@@ -406,7 +406,7 @@ export default function App() {
         if (p.lastFreeTestCorrect != null && p.lastFreeTestTotal != null) {
           setLastFreeTestResults({ correct: p.lastFreeTestCorrect, total: p.lastFreeTestTotal });
         }
-        setTodayQuestionDate(p.todayQuestionDate || '');
+        setTodayQuestionTimestamp(p.todayQuestionTimestamp || null);
         setMissedIds(p.missedIds || []);
       }
     } catch (e) { console.log('Load error:', e); }
@@ -433,13 +433,18 @@ export default function App() {
   };
 
   const startTodayQuestion = async () => {
-    const today = getToday();
-    if (todayQuestionDate === today) {
-      Alert.alert('Come Back Tomorrow', 'You already answered today\'s question. Unlock premium for unlimited access!', [
-        { text: 'OK', style: 'cancel' },
-        { text: 'Unlock All', onPress: showPaywall },
-      ]);
-      return;
+    // Check if 24 hours have passed since last answer
+    if (todayQuestionTimestamp) {
+      const timeSinceAnswer = Date.now() - todayQuestionTimestamp;
+      const twentyFourHours = 24 * 60 * 60 * 1000;
+      if (timeSinceAnswer < twentyFourHours) {
+        const hoursLeft = Math.ceil((twentyFourHours - timeSinceAnswer) / (60 * 60 * 1000));
+        Alert.alert('Come Back Later', `Your next free question unlocks in ${hoursLeft} hour${hoursLeft !== 1 ? 's' : ''}. Unlock premium for unlimited access!`, [
+          { text: 'OK', style: 'cancel' },
+          { text: 'Unlock All', onPress: showPaywall },
+        ]);
+        return;
+      }
     }
     const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
     const qIndex = dayOfYear % QUESTIONS.length;
@@ -504,9 +509,9 @@ export default function App() {
     setMissedIds(newMissed);
     const updates = { correctAnswers: newCorrect, answeredQuestions: newAnswered, totalTests: newTests, masteryScore: newMastery, missedIds: newMissed };
     if (quizTitle === "Today's") {
-      const today = getToday();
-      setTodayQuestionDate(today);
-      updates.todayQuestionDate = today;
+      const timestamp = Date.now();
+      setTodayQuestionTimestamp(timestamp);
+      updates.todayQuestionTimestamp = timestamp;
     }
     if (quizTitle === 'Free Test') {
       setFreeTestUsed(true);
@@ -544,6 +549,7 @@ export default function App() {
             studiedDays={studiedDays}
             missedIds={missedIds}
             isPro={isPro}
+            todayQuestionTimestamp={todayQuestionTimestamp}
             onTodayQuestion={startTodayQuestion}
             onFreeTest={startFreeTest}
             onQuickExam={() => startQuickExam()}
@@ -597,12 +603,61 @@ export default function App() {
   );
 }
 
+// ========== COUNTDOWN TIMER COMPONENT ==========
+function CountdownTimer({ answeredTimestamp }) {
+  const [timeLeft, setTimeLeft] = useState('');
+  const [isExpired, setIsExpired] = useState(false);
+  
+  useEffect(() => {
+    if (!answeredTimestamp) {
+      setIsExpired(true);
+      return;
+    }
+    
+    const calculateTimeLeft = () => {
+      const twentyFourHours = 24 * 60 * 60 * 1000;
+      const unlockTime = answeredTimestamp + twentyFourHours;
+      const diff = unlockTime - Date.now();
+      
+      if (diff <= 0) {
+        setIsExpired(true);
+        return '00:00:00';
+      }
+      
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    };
+    
+    setTimeLeft(calculateTimeLeft());
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, [answeredTimestamp]);
+  
+  if (isExpired) return null;
+  
+  return (
+    <View style={styles.countdownPill}>
+      <Ionicons name="alarm-outline" size={14} color={COLORS.primary} />
+      <Text style={styles.countdownPillText}>{timeLeft}</Text>
+    </View>
+  );
+}
+
 // ========== STUDY SCREEN ==========
-function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, missedIds, isPro, onTodayQuestion, onFreeTest, onQuickExam, onRandomSetExam, onMissedQuestions, onSettings, onPaywall, onDebugEntitlement }) {
+function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, missedIds, isPro, todayQuestionTimestamp, onTodayQuestion, onFreeTest, onQuickExam, onRandomSetExam, onMissedQuestions, onSettings, onPaywall, onDebugEntitlement }) {
   const weekDays = getWeekDays();
   // Conversion-optimized readiness: each correct answer = 1%, cap at 100
   const readinessPercent = Math.min(correctAnswers || 0, 100);
   const missedCount = missedIds?.length || 0;
+  
+  // Check if 24 hours have passed since answering
+  const isOnCooldown = todayQuestionTimestamp && (Date.now() - todayQuestionTimestamp) < (24 * 60 * 60 * 1000);
 
   return (
     <View style={styles.screen}>
@@ -666,15 +721,25 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
         <Text style={styles.sectionTitle}>California Notary Exam</Text>
 
         <View style={styles.quizGrid}>
-          <TouchableOpacity style={[styles.quizCard, styles.quizCardYellow]} onPress={onTodayQuestion}>
-            <View style={styles.tryMeBadge}>
-              <Text style={styles.tryMeText}>TRY ME!</Text>
-            </View>
+          <TouchableOpacity style={[styles.quizCard, styles.quizCardYellow, isOnCooldown && styles.quizCardWithTimer]} onPress={onTodayQuestion}>
+            {!isOnCooldown ? (
+              <View style={styles.tryMeBadge}>
+                <Text style={styles.tryMeText}>TRY ME!</Text>
+              </View>
+            ) : (
+              <View style={styles.completedBadge}>
+                <Ionicons name="checkmark-circle" size={14} color={COLORS.green} />
+                <Text style={styles.completedText}>DONE</Text>
+              </View>
+            )}
             <Text style={styles.quizCardTitle}>Today's</Text>
             <Text style={styles.quizCardTitle}>question</Text>
-            <View style={styles.quizCardIconContainer}>
-              <Ionicons name="calendar" size={28} color={COLORS.primary} />
-            </View>
+            {!isOnCooldown && (
+              <View style={styles.quizCardIconContainer}>
+                <Ionicons name="calendar" size={28} color={COLORS.primary} />
+              </View>
+            )}
+            {isOnCooldown && <CountdownTimer answeredTimestamp={todayQuestionTimestamp} />}
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.quizCard} onPress={isPro ? onQuickExam : onPaywall}>
@@ -1215,6 +1280,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.cardYellowBorder,
   },
+  quizCardWithTimer: {
+    minHeight: 140,
+  },
   tryMeBadge: {
     position: 'absolute',
     top: 12,
@@ -1228,6 +1296,41 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: 'Inter_700Bold',
     color: COLORS.textDark,
+  },
+  completedBadge: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(34, 197, 94, 0.15)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    gap: 4,
+  },
+  completedText: {
+    fontSize: 10,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.green,
+  },
+  countdownPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(59, 76, 202, 0.12)',
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    gap: 5,
+    marginTop: 10,
+    alignSelf: 'flex-start',
+  },
+  countdownPillText: {
+    fontSize: 13,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.primary,
+    letterSpacing: 0.5,
   },
   quizCardTitle: {
     fontSize: 17.5,
