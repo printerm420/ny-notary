@@ -668,7 +668,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
             <TouchableOpacity 
               style={styles.settingsBtn} 
               onPress={onSettings}
-              onLongPress={onDebugEntitlement}
+              // onLongPress={onDebugEntitlement} // Debug: uncomment to check entitlements
             >
               <Ionicons name="options-outline" size={24} color={COLORS.white} />
             </TouchableOpacity>
@@ -765,8 +765,13 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
 
           <TouchableOpacity style={styles.quizCard} onPress={isPro ? onMissedQuestions : onPaywall}>
             {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
+            {missedCount > 0 && (
+              <View style={styles.missedCountBadge}>
+                <Text style={styles.missedCountText}>{missedCount}</Text>
+              </View>
+            )}
             <Text style={styles.quizCardTitle}>Missed</Text>
-            <Text style={styles.quizCardTitle}>Questions {missedCount > 0 ? `(${missedCount})` : ''}</Text>
+            <Text style={styles.quizCardTitle}>Questions</Text>
             <View style={styles.quizCardIconContainer}>
               <Ionicons name="close" size={28} color="#EF4444" />
             </View>
@@ -1343,6 +1348,23 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     right: 12,
+  },
+  missedCountBadge: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    backgroundColor: '#FEE2E2',
+    borderRadius: 10,
+    minWidth: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+  },
+  missedCountText: {
+    fontSize: 12,
+    fontFamily: 'Inter_700Bold',
+    color: '#DC2626',
   },
   quizCardTitle: {
     fontSize: 17.5,
