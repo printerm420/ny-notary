@@ -732,6 +732,11 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
                 <Text style={styles.completedText}>DONE</Text>
               </View>
             )}
+            {isOnCooldown && (
+              <View style={styles.quizCardIconTopRight}>
+                <Ionicons name="calendar" size={20} color={COLORS.primary} />
+              </View>
+            )}
             <Text style={styles.quizCardTitle}>Today's</Text>
             <Text style={styles.quizCardTitle}>question</Text>
             {!isOnCooldown && (
@@ -1308,6 +1313,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 6,
     gap: 4,
+    marginTop: -2,
+    marginBottom: 12,
   },
   completedText: {
     fontSize: 10,
@@ -1318,19 +1325,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(59, 76, 202, 0.12)',
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    backgroundColor: 'rgba(59, 76, 202, 0.15)',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
     borderRadius: 20,
-    gap: 5,
-    marginTop: 10,
-    alignSelf: 'flex-start',
+    gap: 6,
+    marginTop: 12,
+    alignSelf: 'stretch',
   },
   countdownPillText: {
     fontSize: 13,
     fontFamily: 'Inter_700Bold',
     color: COLORS.primary,
     letterSpacing: 0.5,
+  },
+  quizCardIconTopRight: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
   },
   quizCardTitle: {
     fontSize: 17.5,
