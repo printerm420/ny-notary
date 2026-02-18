@@ -15,6 +15,8 @@ import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import { Ionicons } from '@expo/vector-icons';
+import Purchases, { LOG_LEVEL } from 'react-native-purchases';
+import RevenueCatUI from 'react-native-purchases-ui';
 
 const { width } = Dimensions.get('window');
 
@@ -40,13 +42,9 @@ const COLORS = {
 const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const PRIVACY_POLICY_URL = 'https://various-golf-5ef.notion.site/CA-Notary-Privacy-Policy-3044715154f580a691fec105e785b0b2?pvs=74';
 
-// ========== PAYWALL PLACEHOLDER ==========
-const showPaywall = () => {
-  Alert.alert('Unlock Premium', 'Get unlimited access to all 138 exam questions, Quick Exams, Random Sets, and Missed Questions review.', [
-    { text: 'Maybe Later', style: 'cancel' },
-    { text: 'Unlock All', onPress: () => console.log('RevenueCat paywall here') },
-  ]);
-};
+// ========== REVENUECAT CONFIG ==========
+const REVENUECAT_API_KEY = 'appl_JldHlyPucQbNqaelPzRSBkaWxxb';
+const ENTITLEMENT_ID = 'ca notary prep pro';
 
 // ========== HELPERS ==========
 const getDateStr = (d) => d.toISOString().split('T')[0];
@@ -317,10 +315,55 @@ export default function App() {
   const [quizQuestions, setQuizQuestions] = useState([]);
   const [quizTitle, setQuizTitle] = useState('');
   const [quizResults, setQuizResults] = useState(null);
+  const [isPro, setIsPro] = useState(false);
 
   let [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
 
-  useEffect(() => { loadUserData(); }, []);
+  // Initialize RevenueCat and check entitlement
+  useEffect(() => {
+    const initRevenueCat = async () => {
+      try {
+        Purchases.setLogLevel(LOG_LEVEL.DEBUG);
+        await Purchases.configure({ apiKey: REVENUECAT_API_KEY });
+        console.log('[RevenueCat] Initialized successfully');
+        await checkEntitlement();
+      } catch (e) {
+        console.log('[RevenueCat] Init error:', e);
+      }
+    };
+    initRevenueCat();
+    loadUserData();
+  }, []);
+
+  const checkEntitlement = async () => {
+    try {
+      const customerInfo = await Purchases.getCustomerInfo();
+      const isActive = customerInfo.entitlements.active[ENTITLEMENT_ID] !== undefined;
+      setIsPro(isActive);
+      console.log('[RevenueCat] Entitlement check:', isActive ? 'PRO' : 'FREE');
+      return isActive;
+    } catch (e) {
+      console.log('[RevenueCat] Entitlement check error:', e);
+      return false;
+    }
+  };
+
+  const showPaywall = async () => {
+    try {
+      const paywallResult = await RevenueCatUI.presentPaywallIfNeeded({
+        requiredEntitlementIdentifier: ENTITLEMENT_ID,
+      });
+      console.log('[RevenueCat] Paywall result:', paywallResult);
+      
+      // Check entitlement after paywall closes
+      const nowPro = await checkEntitlement();
+      if (nowPro) {
+        console.log('[RevenueCat] Purchase successful, user is now PRO');
+      }
+    } catch (e) {
+      console.log('[RevenueCat] Paywall error:', e);
+    }
+  };
 
   const loadUserData = async () => {
     try {
@@ -449,6 +492,7 @@ export default function App() {
             onTodayQuestion={startTodayQuestion}
             onFreeTest={startFreeTest}
             onSettings={() => setCurrentScreen('settings')}
+            onPaywall={showPaywall}
           />
         )}
         {currentScreen === 'stats' && (
@@ -459,6 +503,7 @@ export default function App() {
             answeredQuestions={answeredQuestions}
             dailyStreak={dailyStreak}
             longestStreak={longestStreak}
+            onPaywall={showPaywall}
           />
         )}
         {currentScreen === 'quiz' && (
@@ -470,10 +515,10 @@ export default function App() {
           />
         )}
         {currentScreen === 'results' && (
-          <ResultsScreen results={quizResults} onHome={goHome} />
+          <ResultsScreen results={quizResults} onHome={goHome} onPaywall={showPaywall} />
         )}
         {currentScreen === 'settings' && (
-          <SettingsScreen onBack={() => setCurrentScreen('study')} />
+          <SettingsScreen onBack={() => setCurrentScreen('study')} onPaywall={showPaywall} />
         )}
 
         {showTabs && (
@@ -494,7 +539,7 @@ export default function App() {
 }
 
 // ========== STUDY SCREEN ==========
-function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, onTodayQuestion, onFreeTest, onSettings }) {
+function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, onTodayQuestion, onFreeTest, onSettings, onPaywall }) {
   const weekDays = getWeekDays();
   // Conversion-optimized readiness: each correct answer = 1%, cap at 100
   const readinessPercent = Math.min(correctAnswers || 0, 100);
@@ -528,7 +573,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, o
           </View>
 
           <View style={styles.actionButtons}>
-            <TouchableOpacity style={styles.unlockBtn} onPress={showPaywall}>
+            <TouchableOpacity style={styles.unlockBtn} onPress={onPaywall}>
               <View style={styles.unlockBtnContent}>
                 <Text style={styles.unlockBtnText}>Unlock all</Text>
                 <View style={styles.unlockIconBadge}>
@@ -568,14 +613,14 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, o
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.quizCard} onPress={showPaywall}>
+          <TouchableOpacity style={styles.quizCard} onPress={onPaywall}>
             <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>
             <Text style={styles.quizCardSubtitle}>10 questions</Text>
             <Text style={styles.quizCardTitle}>Quick Exam</Text>
             <Text style={styles.quizCardNumber}>10</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.quizCard} onPress={showPaywall}>
+          <TouchableOpacity style={styles.quizCard} onPress={onPaywall}>
             <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>
             <Text style={styles.quizCardTitle}>Random Set</Text>
             <Text style={styles.quizCardTitle}>Exam</Text>
@@ -584,7 +629,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, o
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.quizCard} onPress={showPaywall}>
+          <TouchableOpacity style={styles.quizCard} onPress={onPaywall}>
             <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>
             <Text style={styles.quizCardTitle}>Missed </Text>
             <Text style={styles.quizCardTitle}>Questions Set</Text>
@@ -594,7 +639,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, o
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.promoCard} onPress={showPaywall}>
+        <TouchableOpacity style={styles.promoCard} onPress={onPaywall}>
           <View style={styles.promoContent}>
             <Text style={styles.promoTitle}>Pass your CA Notary Exam</Text>
             <Text style={styles.promoTitle}>with 100% assurance</Text>
@@ -707,7 +752,7 @@ function QuizScreen({ questions, title, onFinish, onBack }) {
 }
 
 // ========== RESULTS SCREEN ==========
-function ResultsScreen({ results, onHome }) {
+function ResultsScreen({ results, onHome, onPaywall }) {
   if (!results) return null;
   const { correct, total } = results;
   const passed = correct >= Math.ceil(total * 0.7);
@@ -732,7 +777,7 @@ function ResultsScreen({ results, onHome }) {
         <Text style={styles.resultsPromo}>
           Unlock all 138 questions to maximize your exam readiness
         </Text>
-        <TouchableOpacity style={styles.resultsUnlockBtn} onPress={showPaywall}>
+        <TouchableOpacity style={styles.resultsUnlockBtn} onPress={onPaywall}>
           <Text style={styles.resultsUnlockText}>Unlock All Questions</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.resultsHomeBtn} onPress={onHome}>
@@ -744,7 +789,7 @@ function ResultsScreen({ results, onHome }) {
 }
 
 // ========== STATS SCREEN ==========
-function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestions, dailyStreak, longestStreak }) {
+function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestions, dailyStreak, longestStreak, onPaywall }) {
   const passRate = answeredQuestions > 0 ? Math.round((correctAnswers / answeredQuestions) * 100) : 0;
   // Gauge percentages: outer=tests(max 20), middle=correct(max 138), inner=answered(max 138)
   const outerPct = Math.min(Math.round((totalTests / 20) * 100), 100);
@@ -821,7 +866,7 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
           </View>
         </View>
 
-        <TouchableOpacity style={styles.promoCard} onPress={showPaywall}>
+        <TouchableOpacity style={styles.promoCard} onPress={onPaywall}>
           <View style={styles.promoContent}>
             <Text style={styles.promoTitle}>Pass your CA Notary Exam</Text>
             <Text style={styles.promoTitle}>with 100% assurance</Text>
@@ -839,7 +884,7 @@ function StatsScreen({ masteryScore, totalTests, correctAnswers, answeredQuestio
 }
 
 // ========== SETTINGS SCREEN ==========
-function SettingsScreen({ onBack }) {
+function SettingsScreen({ onBack, onPaywall }) {
   const openUrl = (url) => {
     Linking.openURL(url).catch(() => Alert.alert('Error', 'Could not open link.'));
   };
@@ -863,7 +908,7 @@ function SettingsScreen({ onBack }) {
         <Text style={[styles.settingsLabel, { marginTop: 20 }]}>Your language</Text>
         <Text style={styles.settingsValue}>🇬🇧 English</Text>
 
-        <TouchableOpacity style={styles.settingsUnlockCard} onPress={showPaywall}>
+        <TouchableOpacity style={styles.settingsUnlockCard} onPress={onPaywall}>
           <View>
             <Text style={styles.settingsUnlockSmall}>Unlock</Text>
             <Text style={styles.settingsUnlockLarge}>Premium</Text>
