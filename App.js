@@ -85,48 +85,33 @@ const shuffleArray = (arr) => {
   return a;
 };
 
+// ========== TOPICS DATA (grouped by CA Notary Handbook chapters) ==========
+const TOPICS = [
+  { id: 1, title: "Appointments & Qualifications", icon: "person-add", questionIds: [1, 4, 6, 13, 22, 27, 28, 30, 31, 39, 40, 41, 51, 69, 93, 95, 103, 104, 105, 119, 128, 132], isFree: true },
+  { id: 2, title: "Proper ID & Witnesses", icon: "card", questionIds: [10, 12, 33, 34, 36, 53, 63, 64, 65, 68, 85, 86, 91, 96, 114, 125, 126, 127, 131], isFree: false },
+  { id: 3, title: "Notarial Acts", icon: "document-text", questionIds: [2, 9, 21, 24, 26, 35, 46, 48, 54, 55, 56, 59, 60, 61, 67, 80, 92, 94, 106, 107, 111, 112, 120, 121, 123, 124, 130, 133], isFree: false },
+  { id: 4, title: "Journal & Seal", icon: "book", questionIds: [14, 15, 18, 25, 29, 62, 66, 72, 75, 77, 79, 82, 83, 87, 88, 89, 108, 113, 116, 117], isFree: false },
+  { id: 5, title: "Fees & Ethics", icon: "cash", questionIds: [16, 23, 43, 44, 45, 47, 49, 50, 58, 70, 73, 74, 90, 97, 98, 100, 101, 102, 110, 134, 135, 136], isFree: false },
+  { id: 6, title: "Penalties & Illegal Practices", icon: "warning", questionIds: [3, 5, 7, 8, 11, 17, 19, 20, 32, 37, 38, 42, 52, 57, 71, 78, 81, 84, 99, 109, 115, 118, 129, 137, 138], isFree: false },
+];
+
 // ========== PURE RN PROGRESS COMPONENTS (no SVG) ==========
 
-// Circular progress ring using the half-circle rotation technique
-function ProgressCircle({ percent, size = 84, strokeWidth = 8 }) {
+// Clean minimal progress circle - Apple Health style
+function ProgressCircle({ percent, size = 84 }) {
   const p = Math.min(Math.max(percent, 0), 100);
-  const half = size / 2;
-  const gold = '#FACC15';
-  const dim = 'rgba(255,255,255,0.25)';
-
-  // Degrees of fill: 0% = 0°, 100% = 360°
-  const totalDeg = (p / 100) * 360;
-  // Right half covers first 180° (0-50%), left half covers last 180° (50-100%)
-  const rightDeg = Math.min(totalDeg, 180);
-  const leftDeg = Math.max(totalDeg - 180, 0);
-
-  const baseCircle = { width: size, height: size, borderRadius: half, borderWidth: strokeWidth, position: 'absolute' };
-  // Right clip needs top+right gold, bottom+left transparent
-  const rightHalf = { ...baseCircle, borderTopColor: gold, borderRightColor: gold, borderBottomColor: 'transparent', borderLeftColor: 'transparent' };
-  // Left clip needs bottom+left gold, top+right transparent
-  const leftHalf = { ...baseCircle, borderBottomColor: gold, borderLeftColor: gold, borderTopColor: 'transparent', borderRightColor: 'transparent' };
-
   return (
-    <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
-      {/* Background ring */}
-      <View style={{ position: 'absolute', width: size, height: size, borderRadius: half, borderWidth: strokeWidth, borderColor: dim }} />
-
-      {/* Right half clip (first 0-50%) */}
-      {p > 0 && (
-        <View style={{ position: 'absolute', width: half, height: size, left: half, top: 0, overflow: 'hidden' }}>
-          <View style={[rightHalf, { left: -half, transform: [{ rotate: `${rightDeg - 180}deg` }] }]} />
-        </View>
-      )}
-
-      {/* Left half clip (50-100%) */}
-      {p > 50 && (
-        <View style={{ position: 'absolute', width: half, height: size, left: 0, top: 0, overflow: 'hidden' }}>
-          <View style={[leftHalf, { left: 0, transform: [{ rotate: `${leftDeg - 180}deg` }] }]} />
-        </View>
-      )}
-
-      {/* Center text */}
-      <Text style={{ fontSize: 20, fontFamily: 'Inter_700Bold', color: '#FFFFFF' }}>{p}%</Text>
+    <View style={{ 
+      width: size, 
+      height: size, 
+      borderRadius: size / 2, 
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      justifyContent: 'center', 
+      alignItems: 'center',
+      borderWidth: 3,
+      borderColor: p > 0 ? '#FACC15' : 'rgba(255,255,255,0.25)',
+    }}>
+      <Text style={{ fontSize: 22, fontFamily: 'Inter_700Bold', color: '#FFFFFF' }}>{p}%</Text>
     </View>
   );
 }
