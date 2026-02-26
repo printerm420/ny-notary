@@ -738,7 +738,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Study by Topic Section */}
-        <Text style={[styles.sectionTitle, { marginTop: 20, marginBottom: 12 }]}>Learn Topics</Text>
+        <Text style={[styles.sectionTitle, { marginTop: 20, marginBottom: 12 }]}>By Topics</Text>
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={false} 
@@ -795,7 +795,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
 
         <View style={styles.readinessCard}>
           <View style={styles.readinessLeft}>
-            <ProgressCircle percent={readinessPercent} size={90} />
+            <ProgressCircle percent={readinessPercent} size={84} />
           </View>
           <View style={styles.readinessRight}>
             <Text style={styles.readinessTitle}>Notary: Readiness Score</Text>
@@ -1343,19 +1343,19 @@ const styles = StyleSheet.create({
   // ===== ACTION BUTTONS =====
   actionButtons: {
     flexDirection: 'row',
-    gap: 14,
+    gap: 12,
   },
   unlockBtn: {
     flex: 1.1,
     backgroundColor: COLORS.accent,
-    paddingVertical: 20,
-    minHeight: 64,
-    borderRadius: 18,
+    paddingVertical: 18,
+    minHeight: 60,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   unlockBtnText: {
-    fontSize: 18,
+    fontSize: 17,
     fontFamily: 'Inter_700Bold',
     color: COLORS.textDark,
   },
@@ -1365,23 +1365,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   unlockIconBadge: {
-    marginLeft: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    marginLeft: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 999,
     backgroundColor: 'rgba(15,23,42,0.06)',
   },
   freeTestBtn: {
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.25)',
-    paddingVertical: 20,
-    minHeight: 64,
-    borderRadius: 18,
+    paddingVertical: 18,
+    minHeight: 60,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   freeTestBtnText: {
-    fontSize: 16,
+    fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
     color: COLORS.white,
   },
@@ -1491,7 +1491,7 @@ const styles = StyleSheet.create({
     marginBottom: 26,
   },
   readinessLeft: {
-    marginRight: 18,
+    marginRight: 16,
   },
   // progressRing and progressText replaced by ProgressCircle SVG component
   readinessRight: {
@@ -1501,7 +1501,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontFamily: 'Inter_700Bold',
     color: COLORS.white,
-    marginBottom: 6,
+    marginBottom: 4,
   },
   readinessSubtitle: {
     fontSize: 16,
@@ -1509,7 +1509,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.7)',
   },
   readinessSubtitleGold: {
-    fontSize: 17,
+    fontSize: 16,
     fontFamily: 'Inter_700Bold',
     color: '#FACC15',
   },
@@ -1547,7 +1547,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.cardYellowBorder,
   },
   quizCardWithTimer: {
-    minHeight: 140,
+    minHeight: 155,
+    paddingTop: 40,
   },
   tryMeBadge: {
     position: 'absolute',
