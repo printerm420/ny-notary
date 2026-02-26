@@ -301,6 +301,7 @@ export default function App() {
   const [quizTitle, setQuizTitle] = useState('');
   const [quizResults, setQuizResults] = useState(null);
   const [isPro, setIsPro] = useState(false);
+  const [selectedTopic, setSelectedTopic] = useState(null);
 
   let [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
 
@@ -478,6 +479,11 @@ export default function App() {
     setCurrentScreen('quiz');
   };
 
+  const openTopicDetail = (topic) => {
+    setSelectedTopic(topic);
+    setCurrentScreen('topicDetail');
+  };
+
   const startTopicExam = (topic) => {
     const topicQuestions = QUESTIONS.filter(q => topic.questionIds.includes(q.id));
     setQuizQuestions(shuffleArray(topicQuestions));
@@ -547,7 +553,7 @@ export default function App() {
             onQuickExam={() => startQuickExam()}
             onRandomSetExam={() => startRandomSetExam()}
             onMissedQuestions={() => startMissedQuestions()}
-            onTopicSelect={startTopicExam}
+            onTopicSelect={openTopicDetail}
             onSettings={() => setCurrentScreen('settings')}
             onPaywall={showPaywall}
             onDebugEntitlement={() => checkEntitlement(true)}
@@ -577,6 +583,14 @@ export default function App() {
         )}
         {currentScreen === 'settings' && (
           <SettingsScreen onBack={() => setCurrentScreen('study')} onPaywall={showPaywall} />
+        )}
+        {currentScreen === 'topicDetail' && selectedTopic && (
+          <TopicDetailScreen
+            topic={selectedTopic}
+            onBack={() => setCurrentScreen('study')}
+            onStartExam={() => startTopicExam(selectedTopic)}
+            onPaywall={showPaywall}
+          />
         )}
 
         {showTabs && (
@@ -1125,6 +1139,73 @@ function SettingsScreen({ onBack, onPaywall }) {
         </View>
 
         <View style={{ height: 24 }} />
+      </ScrollView>
+    </View>
+  );
+}
+
+// ========== TOPIC DETAIL SCREEN ==========
+function TopicDetailScreen({ topic, onBack, onStartExam, onPaywall }) {
+  const questionCount = topic.questionIds.length;
+  
+  return (
+    <View style={styles.screen}>
+      <SafeAreaView style={styles.headerSafeArea} edges={['top']}>
+        <View style={styles.topicDetailHeader}>
+          <TouchableOpacity onPress={onBack} style={styles.topicDetailBackBtn}>
+            <Ionicons name="chevron-back" size={28} color={COLORS.white} />
+          </TouchableOpacity>
+          <Text style={styles.topicDetailHeaderTitle}>{topic.title}</Text>
+          <View style={{ width: 36 }} />
+        </View>
+        <View style={styles.topicDetailPassRate}>
+          <View style={styles.topicDetailPassRateRow}>
+            <Text style={styles.topicDetailPassRateLabel}>Pass rate</Text>
+            <Text style={styles.topicDetailPassRateValue}>0%</Text>
+          </View>
+          <View style={styles.topicDetailProgressTrack}>
+            <View style={[styles.topicDetailProgressFill, { width: '0%' }]} />
+          </View>
+        </View>
+      </SafeAreaView>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.topicFilterRow}>
+          <TouchableOpacity style={styles.topicFilterBtn}>
+            <Ionicons name="bookmark" size={16} color={COLORS.primary} />
+            <Text style={styles.topicFilterBtnText}>Saved</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.topicFilterBtn}>
+            <Ionicons name="close" size={16} color={COLORS.red} />
+            <Text style={styles.topicFilterBtnText}>Incorrect</Text>
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity style={styles.topicTestCard} onPress={onStartExam} activeOpacity={0.8}>
+          <Text style={styles.topicTestCardNumber}>01</Text>
+          <View style={styles.topicTestCardContent}>
+            <Text style={styles.topicTestCardQuestions}>{questionCount} questions</Text>
+            <View style={styles.topicTestCardProgress}>
+              <View style={[styles.topicTestCardProgressFill, { width: '0%' }]} />
+            </View>
+          </View>
+          <View style={styles.topicTestCardArrow}>
+            <Ionicons name="arrow-forward" size={20} color={COLORS.white} />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.topicPromoCard} onPress={onPaywall}>
+          <View style={styles.topicPromoContent}>
+            <Text style={styles.topicPromoTitle}>Pass your CA Notary exam</Text>
+            <Text style={styles.topicPromoTitle}>with 100% assurance</Text>
+            <View style={styles.topicPromoBtn}>
+              <Text style={styles.topicPromoBtnText}>Learn more</Text>
+            </View>
+          </View>
+          <Text style={styles.topicPromoEmoji}>🏆</Text>
+        </TouchableOpacity>
+
+        <View style={{ height: 40 }} />
       </ScrollView>
     </View>
   );
@@ -1759,6 +1840,167 @@ const styles = StyleSheet.create({
   settingsDivider: {
     height: 1,
     backgroundColor: COLORS.border,
+  },
+
+  // ===== TOPIC DETAIL =====
+  topicDetailHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: COLORS.primary,
+  },
+  topicDetailBackBtn: {
+    padding: 4,
+  },
+  topicDetailHeaderTitle: {
+    fontSize: 18,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.white,
+    flex: 1,
+    textAlign: 'center',
+  },
+  topicDetailPassRate: {
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  topicDetailPassRateRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  topicDetailPassRateLabel: {
+    fontSize: 13,
+    fontFamily: 'Inter_500Medium',
+    color: 'rgba(255,255,255,0.8)',
+  },
+  topicDetailPassRateValue: {
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.white,
+  },
+  topicDetailProgressTrack: {
+    height: 8,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  topicDetailProgressFill: {
+    height: '100%',
+    backgroundColor: COLORS.accent,
+    borderRadius: 4,
+  },
+  topicFilterRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 20,
+    marginBottom: 24,
+  },
+  topicFilterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    gap: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  topicFilterBtnText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.textDark,
+  },
+  topicTestCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  topicTestCardNumber: {
+    fontSize: 36,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.border,
+    marginRight: 16,
+  },
+  topicTestCardContent: {
+    flex: 1,
+  },
+  topicTestCardQuestions: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.textDark,
+    marginBottom: 8,
+  },
+  topicTestCardProgress: {
+    height: 4,
+    backgroundColor: COLORS.border,
+    borderRadius: 2,
+    overflow: 'hidden',
+  },
+  topicTestCardProgressFill: {
+    height: '100%',
+    backgroundColor: COLORS.primary,
+    borderRadius: 2,
+  },
+  topicTestCardArrow: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 12,
+  },
+  topicPromoCard: {
+    backgroundColor: COLORS.green,
+    borderRadius: 16,
+    padding: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  topicPromoContent: {
+    flex: 1,
+  },
+  topicPromoTitle: {
+    fontSize: 16,
+    fontFamily: 'Inter_700Bold',
+    color: COLORS.white,
+    lineHeight: 24,
+  },
+  topicPromoBtn: {
+    backgroundColor: COLORS.greenDark,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginTop: 12,
+    alignSelf: 'flex-start',
+  },
+  topicPromoBtnText: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.white,
+  },
+  topicPromoEmoji: {
+    fontSize: 48,
+    marginLeft: 10,
   },
 
   // ===== TAB BAR =====
