@@ -478,6 +478,13 @@ export default function App() {
     setCurrentScreen('quiz');
   };
 
+  const startTopicExam = (topic) => {
+    const topicQuestions = QUESTIONS.filter(q => topic.questionIds.includes(q.id));
+    setQuizQuestions(shuffleArray(topicQuestions));
+    setQuizTitle(topic.title);
+    setCurrentScreen('quiz');
+  };
+
   const finishQuiz = async (correct, total, missed, answeredCorrectlyIds = []) => {
     await markStudied();
     const newCorrect = correctAnswers + correct;
@@ -540,6 +547,7 @@ export default function App() {
             onQuickExam={() => startQuickExam()}
             onRandomSetExam={() => startRandomSetExam()}
             onMissedQuestions={() => startMissedQuestions()}
+            onTopicSelect={startTopicExam}
             onSettings={() => setCurrentScreen('settings')}
             onPaywall={showPaywall}
             onDebugEntitlement={() => checkEntitlement(true)}
@@ -635,7 +643,7 @@ function CountdownTimer({ answeredTimestamp }) {
 }
 
 // ========== STUDY SCREEN ==========
-function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, missedIds, isPro, todayQuestionTimestamp, onTodayQuestion, onFreeTest, onQuickExam, onRandomSetExam, onMissedQuestions, onSettings, onPaywall, onDebugEntitlement }) {
+function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, missedIds, isPro, todayQuestionTimestamp, onTodayQuestion, onFreeTest, onQuickExam, onRandomSetExam, onMissedQuestions, onSettings, onPaywall, onDebugEntitlement, onTopicSelect }) {
   const weekDays = getWeekDays();
   // Conversion-optimized readiness: each correct answer = 1%, cap at 100
   const readinessPercent = Math.min(correctAnswers || 0, 100);
@@ -693,9 +701,58 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
       </SafeAreaView>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Study by Topic Section */}
+        <Text style={[styles.sectionTitle, { marginTop: 20, marginBottom: 12 }]}>Study by Topic</Text>
+        <ScrollView 
+          horizontal 
+          showsHorizontalScrollIndicator={false} 
+          contentContainerStyle={{ paddingRight: 16 }}
+          style={{ marginHorizontal: -16, paddingLeft: 16 }}
+        >
+          {TOPICS.map((topic) => {
+            const isLocked = !topic.isFree && !isPro;
+            return (
+              <TouchableOpacity
+                key={topic.id}
+                style={[styles.topicCard, topic.isFree && styles.topicCardFree]}
+                onPress={() => {
+                  if (isLocked) {
+                    onPaywall();
+                  } else {
+                    onTopicSelect(topic);
+                  }
+                }}
+                activeOpacity={0.8}
+              >
+                <View style={styles.topicCardHeader}>
+                  <View style={[styles.topicIconCircle, topic.isFree && styles.topicIconCircleFree]}>
+                    <Ionicons name={topic.icon} size={18} color={topic.isFree ? COLORS.primary : COLORS.textMuted} />
+                  </View>
+                  {isLocked ? (
+                    <Ionicons name="lock-closed" size={16} color={COLORS.textMuted} />
+                  ) : (
+                    <View style={styles.topicCheckCircle}>
+                      <View style={styles.topicCheckCircleInner} />
+                    </View>
+                  )}
+                </View>
+                <Text style={[styles.topicCardTitle, topic.isFree && styles.topicCardTitleFree]} numberOfLines={2}>
+                  {topic.title}
+                </Text>
+                <Text style={styles.topicCardCount}>{topic.questionIds.length} questions</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        <TouchableOpacity style={styles.unlockTopicsBtn} onPress={onPaywall}>
+          <Ionicons name="lock-open" size={18} color={COLORS.white} />
+          <Text style={styles.unlockTopicsBtnText}>Unlock All Topics</Text>
+        </TouchableOpacity>
+
         <View style={styles.readinessCard}>
           <View style={styles.readinessLeft}>
-            <ProgressCircle percent={readinessPercent} size={84} strokeWidth={8} />
+            <ProgressCircle percent={readinessPercent} size={84} />
           </View>
           <View style={styles.readinessRight}>
             <Text style={styles.readinessTitle}>Notary: Readiness Score</Text>
@@ -1204,6 +1261,90 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   freeTestBtnText: {
+    fontSize: 15,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.white,
+  },
+
+  // ===== TOPIC CARDS =====
+  topicCard: {
+    width: 140,
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 14,
+    marginRight: 12,
+    minHeight: 130,
+    justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  topicCardFree: {
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: '#C7D2FE',
+  },
+  topicCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  topicIconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: COLORS.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  topicIconCircleFree: {
+    backgroundColor: '#C7D2FE',
+  },
+  topicCheckCircle: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  topicCheckCircleInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'transparent',
+  },
+  topicCardTitle: {
+    fontSize: 14,
+    fontFamily: 'Inter_600SemiBold',
+    color: COLORS.textDark,
+    lineHeight: 18,
+    marginBottom: 4,
+  },
+  topicCardTitleFree: {
+    color: COLORS.primary,
+  },
+  topicCardCount: {
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    color: COLORS.textMuted,
+  },
+  unlockTopicsBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginTop: 16,
+    marginBottom: 8,
+    gap: 8,
+  },
+  unlockTopicsBtnText: {
     fontSize: 15,
     fontFamily: 'Inter_600SemiBold',
     color: COLORS.white,
