@@ -302,6 +302,7 @@ export default function App() {
   const [quizResults, setQuizResults] = useState(null);
   const [isPro, setIsPro] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState(null);
+  const [topicProgress, setTopicProgress] = useState({});
 
   let [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
 
@@ -394,6 +395,7 @@ export default function App() {
         }
         setTodayQuestionTimestamp(p.todayQuestionTimestamp || null);
         setMissedIds(p.missedIds || []);
+        setTopicProgress(p.topicProgress || {});
       }
     } catch (e) { console.log('Load error:', e); }
   };
@@ -506,6 +508,24 @@ export default function App() {
     setMasteryScore(newMastery);
     setMissedIds(newMissed);
     const updates = { correctAnswers: newCorrect, answeredQuestions: newAnswered, totalTests: newTests, masteryScore: newMastery, missedIds: newMissed };
+    
+    // Track topic progress if this was a topic exam
+    const matchedTopic = TOPICS.find(t => t.title === quizTitle);
+    if (matchedTopic) {
+      const newTopicProgress = {
+        ...topicProgress,
+        [matchedTopic.id]: {
+          completed: true,
+          correct: correct,
+          total: total,
+          percentage: Math.round((correct / total) * 100),
+          missedIds: missed,
+        }
+      };
+      setTopicProgress(newTopicProgress);
+      updates.topicProgress = newTopicProgress;
+    }
+    
     if (quizTitle === "Today's") {
       const timestamp = Date.now();
       setTodayQuestionTimestamp(timestamp);
@@ -547,6 +567,7 @@ export default function App() {
             studiedDays={studiedDays}
             missedIds={missedIds}
             isPro={isPro}
+            topicProgress={topicProgress}
             todayQuestionTimestamp={todayQuestionTimestamp}
             onTodayQuestion={startTodayQuestion}
             onFreeTest={startFreeTest}
@@ -587,6 +608,7 @@ export default function App() {
         {currentScreen === 'topicDetail' && selectedTopic && (
           <TopicDetailScreen
             topic={selectedTopic}
+            topicProgress={topicProgress}
             onBack={() => setCurrentScreen('study')}
             onStartExam={() => startTopicExam(selectedTopic)}
             onPaywall={showPaywall}
@@ -657,7 +679,7 @@ function CountdownTimer({ answeredTimestamp }) {
 }
 
 // ========== STUDY SCREEN ==========
-function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, missedIds, isPro, todayQuestionTimestamp, onTodayQuestion, onFreeTest, onQuickExam, onRandomSetExam, onMissedQuestions, onSettings, onPaywall, onDebugEntitlement, onTopicSelect }) {
+function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, missedIds, isPro, topicProgress, todayQuestionTimestamp, onTodayQuestion, onFreeTest, onQuickExam, onRandomSetExam, onMissedQuestions, onSettings, onPaywall, onDebugEntitlement, onTopicSelect }) {
   const weekDays = getWeekDays();
   // Conversion-optimized readiness: each correct answer = 1%, cap at 100
   const readinessPercent = Math.min(correctAnswers || 0, 100);
@@ -716,7 +738,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Study by Topic Section */}
-        <Text style={[styles.sectionTitle, { marginTop: 20, marginBottom: 12 }]}>Study by Topic</Text>
+        <Text style={[styles.sectionTitle, { marginTop: 20, marginBottom: 12 }]}>Learn Topics</Text>
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={false} 
@@ -774,7 +796,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
           </View>
         </View>
 
-        <Text style={styles.sectionTitle}>California Notary Exam</Text>
+        <Text style={styles.sectionTitle}> CA Notary Exam Modes</Text>
 
         <View style={styles.quizGrid}>
           <TouchableOpacity style={[styles.quizCard, styles.quizCardYellow, isOnCooldown && styles.quizCardWithTimer]} onPress={onTodayQuestion}>
@@ -1145,8 +1167,12 @@ function SettingsScreen({ onBack, onPaywall }) {
 }
 
 // ========== TOPIC DETAIL SCREEN ==========
-function TopicDetailScreen({ topic, onBack, onStartExam, onPaywall }) {
+function TopicDetailScreen({ topic, topicProgress, onBack, onStartExam, onPaywall }) {
   const questionCount = topic.questionIds.length;
+  const progress = topicProgress?.[topic.id];
+  const passRate = progress?.percentage || 0;
+  const incorrectCount = progress?.missedIds?.length || 0;
+  const isCompleted = progress?.completed || false;
   
   return (
     <View style={styles.screen}>
@@ -1161,10 +1187,10 @@ function TopicDetailScreen({ topic, onBack, onStartExam, onPaywall }) {
         <View style={styles.topicDetailPassRate}>
           <View style={styles.topicDetailPassRateRow}>
             <Text style={styles.topicDetailPassRateLabel}>Pass rate</Text>
-            <Text style={styles.topicDetailPassRateValue}>0%</Text>
+            <Text style={styles.topicDetailPassRateValue}>{passRate}%</Text>
           </View>
           <View style={styles.topicDetailProgressTrack}>
-            <View style={[styles.topicDetailProgressFill, { width: '0%' }]} />
+            <View style={[styles.topicDetailProgressFill, { width: `${passRate}%` }]} />
           </View>
         </View>
       </SafeAreaView>
@@ -1177,7 +1203,7 @@ function TopicDetailScreen({ topic, onBack, onStartExam, onPaywall }) {
           </TouchableOpacity>
           <TouchableOpacity style={styles.topicFilterBtn}>
             <Ionicons name="close" size={16} color={COLORS.red} />
-            <Text style={styles.topicFilterBtnText}>Incorrect</Text>
+            <Text style={styles.topicFilterBtnText}>Incorrect{incorrectCount > 0 ? ` (${incorrectCount})` : ''}</Text>
           </TouchableOpacity>
         </View>
 
@@ -1186,12 +1212,18 @@ function TopicDetailScreen({ topic, onBack, onStartExam, onPaywall }) {
           <View style={styles.topicTestCardContent}>
             <Text style={styles.topicTestCardQuestions}>{questionCount} questions</Text>
             <View style={styles.topicTestCardProgress}>
-              <View style={[styles.topicTestCardProgressFill, { width: '0%' }]} />
+              <View style={[styles.topicTestCardProgressFill, { width: `${passRate}%` }]} />
             </View>
           </View>
-          <View style={styles.topicTestCardArrow}>
-            <Ionicons name="arrow-forward" size={20} color={COLORS.white} />
-          </View>
+          {isCompleted ? (
+            <View style={[styles.topicTestCardArrow, { backgroundColor: COLORS.green }]}>
+              <Ionicons name="checkmark" size={20} color={COLORS.white} />
+            </View>
+          ) : (
+            <View style={styles.topicTestCardArrow}>
+              <Ionicons name="arrow-forward" size={20} color={COLORS.white} />
+            </View>
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.topicPromoCard} onPress={onPaywall}>
