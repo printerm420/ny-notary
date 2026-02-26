@@ -749,10 +749,11 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
             const isLocked = !topic.isFree && !isPro;
             const isCompleted = topicProgress?.[topic.id]?.completed || false;
             const showLockIcon = isLocked && topic.id > 3;
+            const isHighlighted = topic.id <= 3;
             return (
               <TouchableOpacity
                 key={topic.id}
-                style={[styles.topicCard, topic.isFree && styles.topicCardFree]}
+                style={[styles.topicCard, isHighlighted && styles.topicCardFree]}
                 onPress={() => {
                   if (isLocked) {
                     onPaywall();
@@ -763,22 +764,22 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
                 activeOpacity={0.8}
               >
                 <View style={styles.topicCardHeader}>
-                  <View style={[styles.topicIconCircle, topic.isFree && styles.topicIconCircleFree]}>
-                    <Ionicons name={topic.icon} size={18} color={topic.isFree ? COLORS.primary : COLORS.textMuted} />
+                  <View style={[styles.topicIconCircle, isHighlighted && styles.topicIconCircleFree]}>
+                    <Ionicons name={topic.icon} size={18} color={isHighlighted ? COLORS.primary : COLORS.textMuted} />
                   </View>
                   {isCompleted ? (
                     <View style={styles.topicCheckCircleCompleted}>
                       <Ionicons name="checkmark" size={14} color={COLORS.white} />
                     </View>
                   ) : showLockIcon ? (
-                    <Ionicons name="lock-closed" size={16} color={COLORS.textMuted} />
+                    <Ionicons name="lock-open" size={16} color={COLORS.textMuted} />
                   ) : (
                     <View style={styles.topicCheckCircle}>
                       <View style={styles.topicCheckCircleInner} />
                     </View>
                   )}
                 </View>
-                <Text style={[styles.topicCardTitle, topic.isFree && styles.topicCardTitleFree]} numberOfLines={2}>
+                <Text style={[styles.topicCardTitle, isHighlighted && styles.topicCardTitleFree]} numberOfLines={2}>
                   {topic.title}
                 </Text>
                 <Text style={styles.topicCardCount}>{topic.questionIds.length} questions</Text>
