@@ -747,6 +747,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
         >
           {TOPICS.map((topic) => {
             const isLocked = !topic.isFree && !isPro;
+            const isCompleted = topicProgress?.[topic.id]?.completed || false;
             return (
               <TouchableOpacity
                 key={topic.id}
@@ -766,6 +767,10 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
                   </View>
                   {isLocked ? (
                     <Ionicons name="lock-closed" size={16} color={COLORS.textMuted} />
+                  ) : isCompleted ? (
+                    <View style={styles.topicCheckCircleCompleted}>
+                      <Ionicons name="checkmark" size={14} color={COLORS.white} />
+                    </View>
                   ) : (
                     <View style={styles.topicCheckCircle}>
                       <View style={styles.topicCheckCircleInner} />
@@ -1422,6 +1427,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 2,
     borderColor: COLORS.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  topicCheckCircleCompleted: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: COLORS.green,
     justifyContent: 'center',
     alignItems: 'center',
   },
