@@ -738,7 +738,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Study by Topic Section */}
-        <Text style={[styles.sectionTitle, { marginTop: 20, marginBottom: 12 }]}>By Topics</Text>
+        <Text style={[styles.sectionTitle, { marginTop: 20, marginBottom: 12 }]}>All Topics</Text>
         <ScrollView 
           horizontal 
           showsHorizontalScrollIndicator={false} 
@@ -748,8 +748,8 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
           {TOPICS.map((topic) => {
             const isLocked = !topic.isFree && !isPro;
             const isCompleted = topicProgress?.[topic.id]?.completed || false;
-            const showLockIcon = isLocked && topic.id > 3;
-            const isHighlighted = topic.id <= 3;
+            const showLockIcon = isLocked && topic.id > 4;
+            const isHighlighted = topic.id <= 4;
             return (
               <TouchableOpacity
                 key={topic.id}
