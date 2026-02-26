@@ -748,6 +748,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
           {TOPICS.map((topic) => {
             const isLocked = !topic.isFree && !isPro;
             const isCompleted = topicProgress?.[topic.id]?.completed || false;
+            const showLockIcon = isLocked && topic.id > 3;
             return (
               <TouchableOpacity
                 key={topic.id}
@@ -765,12 +766,12 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
                   <View style={[styles.topicIconCircle, topic.isFree && styles.topicIconCircleFree]}>
                     <Ionicons name={topic.icon} size={18} color={topic.isFree ? COLORS.primary : COLORS.textMuted} />
                   </View>
-                  {isLocked ? (
-                    <Ionicons name="lock-closed" size={16} color={COLORS.textMuted} />
-                  ) : isCompleted ? (
+                  {isCompleted ? (
                     <View style={styles.topicCheckCircleCompleted}>
                       <Ionicons name="checkmark" size={14} color={COLORS.white} />
                     </View>
+                  ) : showLockIcon ? (
+                    <Ionicons name="lock-closed" size={16} color={COLORS.textMuted} />
                   ) : (
                     <View style={styles.topicCheckCircle}>
                       <View style={styles.topicCheckCircleInner} />
@@ -831,14 +832,14 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.quizCard} onPress={isPro ? onQuickExam : onPaywall}>
-            {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
+            {!isPro && <View style={styles.starBadge}><Ionicons name="star" size={14} color={COLORS.accent} /></View>}
             <Text style={styles.quizCardSubtitle}>10 questions</Text>
             <Text style={styles.quizCardTitle}>Quick Exam</Text>
             <Text style={styles.quizCardNumber}>10</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.quizCard} onPress={isPro ? onRandomSetExam : onPaywall}>
-            {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
+            {!isPro && <View style={styles.starBadge}><Ionicons name="star" size={14} color={COLORS.accent} /></View>}
             <Text style={styles.quizCardTitle}>Random Set</Text>
             <Text style={styles.quizCardTitle}>Exam</Text>
             <View style={styles.quizCardIconContainer}>
@@ -847,7 +848,7 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.quizCard} onPress={isPro ? onMissedQuestions : onPaywall}>
-          {!isPro && <View style={styles.lockBadge}><Ionicons name="lock-closed" size={14} color={COLORS.textMuted} /></View>}
+            {!isPro && <View style={styles.starBadge}><Ionicons name="star" size={14} color={COLORS.accent} /></View>}
             {missedCount > 0 && (
               <View style={styles.missedCountBadge}>
                 <Text style={styles.missedCountText}>{missedCount}</Text>
@@ -2082,6 +2083,11 @@ const styles = StyleSheet.create({
 
   // ===== LOCK BADGE =====
   lockBadge: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+  },
+  starBadge: {
     position: 'absolute',
     top: 12,
     right: 12,
