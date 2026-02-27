@@ -788,12 +788,14 @@ function StudyScreen({ masteryScore, correctAnswers, dailyStreak, studiedDays, m
           })}
         </ScrollView>
 
+        {/* Unlock All Topics button - commented out for testing
         <TouchableOpacity style={styles.unlockTopicsBtn} onPress={onPaywall}>
           <Ionicons name="lock-open" size={18} color={COLORS.white} />
           <Text style={styles.unlockTopicsBtnText}>Unlock All Topics</Text>
         </TouchableOpacity>
+        */}
 
-        <View style={styles.readinessCard}>
+        <View style={[styles.readinessCard, { marginTop: 24 }]}>
           <View style={styles.readinessLeft}>
             <ProgressCircle percent={readinessPercent} size={84} />
           </View>
