@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "CA Notary",
-    "slug": "ca-notary",
+    "name": "NY Notary",
+    "slug": "ny-notary",
     "version": "1.0.0",
-    "displayName": "CA Notary",
+    "displayName": "NY Notary",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.canotary.app",
+      "bundleIdentifier": "com.nynotary.app",
       "icon": "./assets/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -27,7 +27,7 @@
         "backgroundColor": "#3B4CCA"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.canotary.app"
+      "package": "com.nynotary.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,9 +36,7 @@
       "expo-font"
     ],
     "extra": {
-      "eas": {
-        "productId": "7c6f3ee6-0a86-4043-8363-3b757f08e958"
-      }
+      "eas": {}
     }
   }
 }
